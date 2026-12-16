@@ -1633,7 +1633,7 @@ with st.sidebar:
                     if st.button("Kapat", key=f"tag_close_{sid}", use_container_width=True):
                         st.session_state.tagging_chat_id = None
                         st.rerun()
-st.divider()
+                        st.divider()
 
     hesap_veri = hesap_verisini_temizle(st.session_state.get("account_profile"))
     hesap_etiketi = hesap_veri["full_name"] or hesap_veri["email"] or "Hesabım"
