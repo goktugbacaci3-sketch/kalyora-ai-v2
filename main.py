@@ -1494,12 +1494,28 @@ st.markdown(f"""
         .main .block-container {{
             padding-left: 0.55rem !important;
             padding-right: 0.55rem !important;
-            padding-top: 0.5rem !important;
-            padding-bottom: 1.4rem !important;
+            padding-top: 0.45rem !important;
+            padding-bottom: 1.2rem !important;
             max-width: 100% !important;
             width: 100% !important;
             margin-left: auto !important;
             margin-right: auto !important;
+        }}
+        .main [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 0.3rem !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            overflow: hidden !important;
+        }}
+        .main [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+            min-width: 0 !important;
+            max-width: 100% !important;
+            flex: 1 1 auto !important;
+            width: auto !important;
         }}
         h1 {{
             font-size: 1.85rem !important;
@@ -1548,10 +1564,10 @@ st.markdown(f"""
             overflow: hidden !important;
         }}
         section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
-            flex: 0 0 2.35rem !important;
-            width: 2.35rem !important;
-            min-width: 2.35rem !important;
-            max-width: 2.35rem !important;
+            flex: 0 0 2.2rem !important;
+            width: 2.2rem !important;
+            min-width: 2.2rem !important;
+            max-width: 2.2rem !important;
         }}
         section[data-testid="stSidebar"] .stButton > button {{
             max-width: 100% !important;
@@ -1566,22 +1582,6 @@ st.markdown(f"""
             min-height: 2.55rem !important;
             max-width: 100% !important;
             touch-action: manipulation !important;
-        }}
-
-        .main [data-testid="stHorizontalBlock"] {{
-            display: flex !important;
-            flex-wrap: wrap !important;
-            align-items: center !important;
-            gap: 0.3rem !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            min-width: 0 !important;
-        }}
-        .main [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            min-width: 0 !important;
-            max-width: 100% !important;
-            flex: 1 1 0 !important;
-            width: auto !important;
         }}
 
         .kuantum-pro-card {{
@@ -2197,7 +2197,7 @@ with st.sidebar:
         okunmadi_mi = bool(sohbet.get("unread"))
         sohbet_etiketleri = sohbet.get("tags") or []
 
-        col_baslik, col_menu = st.columns([8.3, 1.7], gap="small")
+        col_baslik, col_menu = st.columns([8.8, 1.2], gap="small")
 
         with col_baslik:
             on_ek = ("📌 " if sabitli_mi else "") + ("• " if okunmadi_mi else "")
@@ -2638,7 +2638,7 @@ if st.session_state.get("okuma_modu_aktif", False):
         </style>
     """, unsafe_allow_html=True)
 
-top_left_spacer, top_share_col, top_right_pro = st.columns([5.6, 1.8, 2.6], gap="small")
+top_left_spacer, top_share_col, top_right_pro = st.columns([4.4, 2.2, 3.4], gap="small")
 with top_share_col:
     if st.button("🔗 Paylaş", key="top_right_share_btn", use_container_width=True):
         st.session_state.ust_paylas_panel_acik = not st.session_state.ust_paylas_panel_acik
