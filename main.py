@@ -1482,7 +1482,7 @@ with st.sidebar:
             help="Boş bırakılırsa sistem/ortam değişkenindeki anahtar kullanılır."
         )
         st.session_state.custom_groq_key = groq_key_input.strip()
-st.divider()
+        st.divider()
 
     etiket_secenekleri = ["Tümü"] + tum_etiketleri_topla()
     secili_etiket_filtre = st.selectbox(
