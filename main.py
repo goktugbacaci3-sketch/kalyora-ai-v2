@@ -1234,7 +1234,7 @@ def kuantum_yaniti_uret(
 
     sistem_talimati = (
         f"Senin adın Kalyora.ai ve KalyoraAI tarafından geliştirilen bir yapay zeka asistanısın. "
-        f"{mod_talimati} {tarz_bilgisi['style_note']}{ruh_hali_satiri}{sablon_satiri}{uzun_oturum_satiri}{ultra_guc_satiri} "
+        f"{mod_talimati} {tarz_bilgisi['style_note']}{ruh_hali_satiri}{sablon_talimati}{uzun_oturum_satiri}{ultra_guc_satiri} "
         f"KESİN TARİH VE SAAT BİLGİSİ: Bugün {tarih_saat}. Tarih veya gün sorulduğunda bu değeri esas al, kendi tahmin ettiğin tarihi verme. "
         f"KESİN KURALLAR: "
         f"1. Güncel web sonuçları verilmişse doğrudan onlara dayanarak net ve doğru cevap ver. "
@@ -1486,11 +1486,31 @@ st.markdown(f"""
 
     @media (max-width: 640px) {{
         .main .block-container {{
-            padding-left: 0.65rem !important;
-            padding-right: 0.65rem !important;
+            padding-left: 0.6rem !important;
+            padding-right: 0.6rem !important;
+            padding-top: 0.45rem !important;
+            padding-bottom: 1.5rem !important;
+        }}
+        h1 {{
+            font-size: 2rem !important;
+        }}
+        .stButton > button,
+        .stFormSubmitButton > button,
+        div[data-testid="stPopover"] > button,
+        .stSelectbox > div > div,
+        .stTextInput > div > div > input {{
+            min-height: 2.15rem !important;
+            height: 2.15rem !important;
+            font-size: 0.82rem !important;
+            padding: 0.15rem 0.35rem !important;
         }}
         div[data-testid="stHorizontalBlock"] {{
-            flex-wrap: wrap !important;
+            flex-wrap: nowrap !important;
+            gap: 0.25rem !important;
+        }}
+        div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
         }}
         div[data-testid="stPopoverBody"] {{
             max-width: 90vw !important;
