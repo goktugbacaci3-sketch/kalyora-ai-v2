@@ -235,8 +235,6 @@ PARA_BIRIMI_SEMBOL = {
     "USD": "$",
     "EUR": "€",
 }
-
-
 def sistem_groq_anahtari_al() -> str:
     try:
         secret_key = str(st.secrets.get("GROQ_API_KEY", "") or "").strip()
@@ -437,8 +435,6 @@ def yeni_sohbet_olustur(baslik="Yeni Sohbet"):
         "updated_at": datetime.datetime.now(TR_TZ).strftime("%d.%m %H:%M"),
         "messages": []
     }
-
-
 def yeni_sohbete_aktar(message: dict):
     icerik = str(message.get("content") or "").strip()
     yeni = yeni_sohbet_olustur(baslik_uret(icerik or "Aktarılan Yanıt"))
@@ -694,8 +690,6 @@ if "odak_tamamlandi" not in st.session_state:
 
 if "hedef_not_duzenle" not in st.session_state:
     st.session_state.hedef_not_duzenle = False
-
-
 def aktif_plan_derecesi() -> int:
     if st.session_state.get("active_plan") in PLAN_DERECESİ:
         return PLAN_DERECESİ[st.session_state.get("active_plan")]
@@ -951,8 +945,6 @@ def tum_sohbetleri_yedek_md_olustur() -> str:
             satirlar.append(f"{rol} {m.get('content', '')}")
         satirlar.append("\n---\n")
     return "\n".join(satirlar)
-
-
 def aktif_sohbeti_al():
     aktif_id = st.session_state.get("active_chat_id")
     if not aktif_id:
@@ -1141,8 +1133,6 @@ def aktif_modelleri_al(client):
         return hizli_adaylar + diger_adaylar
 
     return modeller_liste
-
-
 def hatayi_turkcelestir(hata_metni):
     h = str(hata_metni).lower()
     if "invalid_api_key" in h or "401" in h:
@@ -1426,2555 +1416,901 @@ def odeme_akisi_bileseni_ciz(key_prefix: str, plan_aktif: bool):
         st.session_state.odeme_adimi = 0
         st.session_state.odeme_gecis_bekliyor = False
         st.session_state.secilen_odeme_plan_id = None
+with st.sidebar:
+    st.markdown("## ⚡ Kalyora.ai")
 
+    if st.button("➕ Yeni Sohbet", key="new_chat_btn", use_container_width=True, type="primary"):
+        yeni = yeni_sohbet_olustur("Yeni Sohbet")
+        st.session_state.chats.insert(0, yeni)
+        st.session_state.active_chat_id = yeni["id"]
+        st.session_state.renaming_chat_id = None
+        st.session_state.tagging_chat_id = None
+        st.session_state.share_chat_id = None
+        st.session_state.arti_araci = None
+        st.session_state.diger_yuklemeler_acik = False
+        st.session_state.pending_image_payload = None
+        st.session_state.voice_draft_text = ""
+        verileri_kaydet()
+        st.rerun()
 
-aktif_sohbet = aktif_sohbeti_al()
-aktif_sohbet_id = aktif_sohbet["id"] if aktif_sohbet else "temiz_baslangic"
+    st.text_input(
+        "Sohbet ara",
+        placeholder="🔍 Sohbetlerde ara...",
+        key="sohbet_arama_metni",
+        label_visibility="collapsed"
+    )
 
-if mola_suresi_doldu_mu():
-    st.session_state.mola_uyari_acik = True
+    with st.expander("🎨 Tema, Karakter & API", expanded=False):
+        tema_secenekleri = ["Koyu Lacivert", "Zümrüt Gece", "Mor Nebula"]
+        if plus_aktif_mi():
+            tema_secenekleri.extend(["Gün Batımı", "Kuzey Işığı"])
+        if ultra_aktif_mi():
+            tema_secenekleri.extend(["Altın İmparatorluk", "Kuantum Kristal"])
 
-if st.session_state.odak_aktif:
-    kalan_sn = st.session_state.odak_bitis_ts - time.monotonic()
-    if kalan_sn <= 0:
-        st.session_state.odak_aktif = False
-        st.session_state.odak_tamamlandi = True
+        tema = st.selectbox("Tema", tema_secenekleri, key="secili_tema")
 
-adim_aktif_mi = bool(st.session_state.get("odeme_adimi", 0) in (1, 2, 3))
-step_center_css = ""
-if adim_aktif_mi:
-    step_center_css = """
-    div[class*="st-key-kuantum_adim_kutu_"] {
-        position: fixed !important;
-        top: 50% !important;
-        left: 50% !important;
-        transform: translate(-50%, -50%) !important;
-        width: min(36rem, 90vw) !important;
-        max-width: 36rem !important;
-        z-index: 99999 !important;
-        background: rgba(15, 23, 42, 0.36) !important;
-        backdrop-filter: blur(10px) saturate(145%) !important;
-        -webkit-backdrop-filter: blur(10px) saturate(145%) !important;
-        border: 1px solid rgba(148, 163, 184, 0.42) !important;
-        border-radius: 18px !important;
-        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.48) !important;
-        padding: 1.1rem 1.25rem !important;
+        mod_secenekleri = [
+            "Genel Asistan",
+            "Kodlama Uzmanı (Developer)",
+            "Yaratıcı Yazar & Fikir Üretici",
+            "Hızlı & Kısa Cevaplar"
+        ]
+        if plus_aktif_mi():
+            mod_secenekleri.append("⚡ Plus Odak & Analiz Modu")
+        if pro_aktif_mi():
+            mod_secenekleri.append("👑 Pro Strateji & Derin Mimari")
+        if ultra_aktif_mi():
+            mod_secenekleri.append("💎 Ultra Tam Güç & Ar-Ge")
+
+        mod = st.selectbox("Asistan Karakteri", mod_secenekleri, key="secilen_mod")
+
+        if pro_aktif_mi():
+            tarz = st.selectbox(
+                "Yanıt Tarzı",
+                ["Dengeli", "Yaratıcı", "Kesin"],
+                key="secilen_tarz"
+            )
+        else:
+            tarz = "Dengeli"
+            st.caption("🔒 Yanıt Tarzı (Dengeli / Yaratıcı / Kesin) Pro plan ve üzerindedir.")
+
+        groq_key_input = st.text_input(
+            "Groq API Anahtarı (İsteğe Bağlı)",
+            value=st.session_state.get("custom_groq_key", ""),
+            type="password",
+            placeholder="gsk_...",
+            help="Boş bırakılırsa sistem/ortam değişkenindeki anahtar kullanılır."
+        )
+        st.session_state.custom_groq_key = groq_key_input.strip()
+st.divider()
+
+    etiket_secenekleri = ["Tümü"] + tum_etiketleri_topla()
+    secili_etiket_filtre = st.selectbox(
+        "Etiket Filtresi",
+        etiket_secenekleri,
+        index=etiket_secenekleri.index(st.session_state.etiket_filtre)
+        if st.session_state.etiket_filtre in etiket_secenekleri else 0,
+        key="etiket_filtre_secici",
+        label_visibility="collapsed"
+    )
+    st.session_state.etiket_filtre = secili_etiket_filtre
+
+    arama_q = (st.session_state.get("sohbet_arama_metni") or "").strip().lower()
+    filtrelenmis_sohbetler = []
+    for c in st.session_state.chats:
+        if secili_etiket_filtre != "Tümü" and secili_etiket_filtre not in (c.get("tags") or []):
+            continue
+        if arama_q:
+            baslik_eslesme = arama_q in str(c.get("title") or "").lower()
+            mesaj_eslesme = any(
+                arama_q in str(m.get("content") or "").lower()
+                for m in (c.get("messages") or [])
+            )
+            if not (baslik_eslesme or mesaj_eslesme):
+                continue
+        filtrelenmis_sohbetler.append(c)
+
+    sabitli_sohbetler = [c for c in filtrelenmis_sohbetler if c.get("pinned")]
+    normal_sohbetler = [c for c in filtrelenmis_sohbetler if not c.get("pinned")]
+    sirali_sohbetler = sabitli_sohbetler + normal_sohbetler
+
+    if not sirali_sohbetler:
+        st.caption("Eşleşen sohbet bulunamadı.")
+    else:
+        for sohbet in sirali_sohbetler:
+            sid = sohbet["id"]
+            aktif_mi = (sid == st.session_state.active_chat_id)
+            pin_ikon = "📌 " if sohbet.get("pinned") else ""
+            okunmadi_ikon = "🔵 " if sohbet.get("unread") else ""
+            etiket_on_ek = f"[{sohbet['tags'][0]}] " if sohbet.get("tags") else ""
+            baslik_metni = f"{pin_ikon}{okunmadi_ikon}{etiket_on_ek}{sohbet['title']}"
+
+            col_chat, col_menu = st.columns([8.3, 1.7], gap="small")
+            with col_chat:
+                if st.button(
+                    baslik_metni,
+                    key=f"open_chat_{sid}",
+                    use_container_width=True,
+                    type="primary" if aktif_mi else "secondary"
+                ):
+                    st.session_state.active_chat_id = sid
+                    sohbet["unread"] = False
+                    st.session_state.renaming_chat_id = None
+                    st.session_state.tagging_chat_id = None
+                    verileri_kaydet()
+                    st.rerun()
+
+            with col_menu:
+                with st.popover("⋮", use_container_width=True):
+                    if st.button("✏️ Yeniden Adlandır", key=f"rename_btn_{sid}", use_container_width=True):
+                        st.session_state.renaming_chat_id = sid
+                        st.rerun()
+
+                    pin_etiketi = "📌 Sabitlemeyi Kaldır" if sohbet.get("pinned") else "📌 Sabitle"
+                    if st.button(pin_etiketi, key=f"pin_btn_{sid}", use_container_width=True):
+                        if not sohbet.get("pinned"):
+                            sabitli_sayisi = sum(1 for x in st.session_state.chats if x.get("pinned"))
+                            if not ucretli_plan_aktif_mi() and sabitli_sayisi >= MAX_UCRETSIZ_SABITLEME:
+                                ucretli_ozellik_uyarisi("Sınırsız Sohbet Sabitleme", "Plus")
+                                st.rerun()
+                        sohbet["pinned"] = not sohbet.get("pinned", False)
+                        verileri_kaydet()
+                        st.rerun()
+
+                    okundu_etiketi = "✓ Okundu İşaretle" if sohbet.get("unread") else "🔵 Okunmadı İşaretle"
+                    if st.button(okundu_etiketi, key=f"unread_btn_{sid}", use_container_width=True):
+                        sohbet["unread"] = not sohbet.get("unread", False)
+                        verileri_kaydet()
+                        st.rerun()
+
+                    if st.button("🏷️ Etiketle", key=f"tag_btn_{sid}", use_container_width=True):
+                        st.session_state.tagging_chat_id = None if st.session_state.tagging_chat_id == sid else sid
+                        st.rerun()
+
+                    if st.button("🔗 Paylaş", key=f"share_btn_{sid}", use_container_width=True):
+                        if not pro_aktif_mi():
+                            ucretli_ozellik_uyarisi("Sohbet Paylaşımı", "Pro")
+                        else:
+                            st.session_state.share_chat_id = sid
+                        st.rerun()
+
+                    if st.button("🗑️ Sil", key=f"del_btn_{sid}", use_container_width=True):
+                        st.session_state.chats = [x for x in st.session_state.chats if x["id"] != sid]
+                        if st.session_state.active_chat_id == sid:
+                            st.session_state.active_chat_id = (
+                                st.session_state.chats[0]["id"] if st.session_state.chats else None
+                            )
+                        verileri_kaydet()
+                        st.rerun()
+
+            if st.session_state.renaming_chat_id == sid:
+                yeni_ad = st.text_input(
+                    "Yeni sohbet adı",
+                    value=sohbet["title"],
+                    key=f"rename_input_{sid}",
+                    label_visibility="collapsed"
+                )
+                r_col1, r_col2 = st.columns(2)
+                with r_col1:
+                    if st.button("Kaydet", key=f"rename_save_{sid}", use_container_width=True):
+                        sohbet["title"] = baslik_uret(yeni_ad or "Yeni Sohbet")
+                        st.session_state.renaming_chat_id = None
+                        verileri_kaydet()
+                        st.rerun()
+                with r_col2:
+                    if st.button("İptal", key=f"rename_cancel_{sid}", use_container_width=True):
+                        st.session_state.renaming_chat_id = None
+                        st.rerun()
+
+            if st.session_state.tagging_chat_id == sid:
+                mevcut_etiketler = sohbet.get("tags") or []
+                secilen_etiketler = st.multiselect(
+                    "Sohbet etiketleri",
+                    options=tum_etiketleri_topla(),
+                    default=mevcut_etiketler,
+                    key=f"tag_ms_{sid}",
+                    label_visibility="collapsed"
+                )
+                ozel_etiket = st.text_input(
+                    "Yeni etiket ekle",
+                    placeholder="Örn: Proje",
+                    key=f"tag_custom_{sid}",
+                    label_visibility="collapsed"
+                )
+                t_col1, t_col2 = st.columns(2)
+                with t_col1:
+                    if st.button("Uygula", key=f"tag_save_{sid}", use_container_width=True):
+                        guncel = list(secilen_etiketler)
+                        if ozel_etiket and ozel_etiket.strip():
+                            temiz_e = ozel_etiket.strip()[:20]
+                            if temiz_e not in guncel:
+                                guncel.append(temiz_e)
+                        sohbet["tags"] = guncel
+                        st.session_state.tagging_chat_id = None
+                        verileri_kaydet()
+                        st.rerun()
+                with t_col2:
+                    if st.button("Kapat", key=f"tag_close_{sid}", use_container_width=True):
+                        st.session_state.tagging_chat_id = None
+                        st.rerun()
+st.divider()
+
+    hesap_veri = hesap_verisini_temizle(st.session_state.get("account_profile"))
+    hesap_etiketi = hesap_veri["full_name"] or hesap_veri["email"] or "Hesabım"
+    if st.button(f"👤 {hesap_etiketi}", key="sidebar_account_btn", use_container_width=True):
+        st.session_state.hesap_panel_acik = not st.session_state.hesap_panel_acik
+        st.rerun()
+
+    if st.button("⚙️ Ayarlar", key="sidebar_settings_btn", use_container_width=True):
+        st.session_state.ayarlar_kullanim_sinirlari_acik = not st.session_state.ayarlar_kullanim_sinirlari_acik
+        st.rerun()
+
+    if st.button("❓ Yardım", key="sidebar_help_btn", use_container_width=True):
+        st.session_state.yardim_panel_acik = not st.session_state.yardim_panel_acik
+        st.session_state.yardim_alt_gorunum = None
+        st.rerun()
+
+    if st.button("🚪 Çıkış Yap", key="sidebar_logout_btn", use_container_width=True):
+        st.session_state.account_profile = hesap_verisini_temizle({
+            "full_name": "",
+            "email": "",
+            "google_manage_url": hesap_veri.get("google_manage_url", "https://myaccount.google.com/"),
+            "backup_emails": hesap_veri.get("backup_emails", []),
+            "signed_in": False
+        })
+        st.session_state.hesap_panel_acik = False
+        verileri_kaydet()
+        st.rerun()
+aktif_plan_durumu = ucretli_plan_aktif_mi()
+aktif_plan_adi = st.session_state.get("active_plan")
+aktif_ruh_hali = st.session_state.get("ruh_hali_modu", "Normal") if plus_aktif_mi() else "Normal"
+ruh_ayari = RUH_HALI_AYARLARI.get(aktif_ruh_hali, RUH_HALI_AYARLARI["Normal"])
+okuma_modu = bool(st.session_state.get("okuma_modu_aktif", False))
+
+tema_paletleri = {
+    "Koyu Lacivert": {
+        "bg_grad": "radial-gradient(circle at 15% 15%, #132238 0%, #090d16 55%, #05070c 100%)",
+        "sidebar_grad": "linear-gradient(180deg, #0c1322 0%, #080c14 100%)",
+        "accent": "#2dd4bf",
+        "accent_soft": "rgba(45, 212, 191, 0.14)",
+        "border": "rgba(148, 163, 184, 0.16)",
+        "card_bg": "rgba(15, 23, 42, 0.72)",
+        "text_main": "#f1f5f9",
+        "text_muted": "#94a3b8",
+        "btn_grad": "linear-gradient(90deg, #0d9488, #2563eb)",
+        "user_bubble": "linear-gradient(135deg, rgba(20, 184, 166, 0.22), rgba(37, 99, 235, 0.20))",
+        "ai_bubble": "rgba(15, 23, 42, 0.78)"
+    },
+    "Zümrüt Gece": {
+        "bg_grad": "radial-gradient(circle at 20% 10%, #0f2922 0%, #071310 58%, #040908 100%)",
+        "sidebar_grad": "linear-gradient(180deg, #091a15 0%, #050e0b 100%)",
+        "accent": "#34d399",
+        "accent_soft": "rgba(52, 211, 153, 0.14)",
+        "border": "rgba(110, 231, 183, 0.16)",
+        "card_bg": "rgba(6, 24, 19, 0.74)",
+        "text_main": "#ecfdf5",
+        "text_muted": "#86efac",
+        "btn_grad": "linear-gradient(90deg, #059669, #0d9488)",
+        "user_bubble": "linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(13, 148, 136, 0.20))",
+        "ai_bubble": "rgba(6, 24, 19, 0.80)"
+    },
+    "Mor Nebula": {
+        "bg_grad": "radial-gradient(circle at 18% 12%, #24143b 0%, #10091c 56%, #08040f 100%)",
+        "sidebar_grad": "linear-gradient(180deg, #160c26 0%, #0c0614 100%)",
+        "accent": "#c084fc",
+        "accent_soft": "rgba(192, 132, 252, 0.15)",
+        "border": "rgba(216, 180, 254, 0.18)",
+        "card_bg": "rgba(24, 13, 43, 0.74)",
+        "text_main": "#faf5ff",
+        "text_muted": "#d8b4fe",
+        "btn_grad": "linear-gradient(90deg, #9333ea, #db2777)",
+        "user_bubble": "linear-gradient(135deg, rgba(147, 51, 234, 0.25), rgba(219, 39, 119, 0.20))",
+        "ai_bubble": "rgba(24, 13, 43, 0.80)"
+    },
+    "Gün Batımı": {
+        "bg_grad": "radial-gradient(circle at 18% 14%, #3b1912 0%, #1c0c0b 58%, #0c0505 100%)",
+        "sidebar_grad": "linear-gradient(180deg, #24100d 0%, #120706 100%)",
+        "accent": "#fb923c",
+        "accent_soft": "rgba(251, 146, 60, 0.16)",
+        "border": "rgba(253, 186, 116, 0.2)",
+        "card_bg": "rgba(38, 17, 13, 0.76)",
+        "text_main": "#fff7ed",
+        "text_muted": "#fdba74",
+        "btn_grad": "linear-gradient(90deg, #ea580c, #e11d48)",
+        "user_bubble": "linear-gradient(135deg, rgba(234, 88, 12, 0.25), rgba(225, 29, 72, 0.20))",
+        "ai_bubble": "rgba(38, 17, 13, 0.82)"
+    },
+    "Kuzey Işığı": {
+        "bg_grad": "radial-gradient(circle at 18% 12%, #0e2a38 0%, #081524 58%, #040912 100%)",
+        "sidebar_grad": "linear-gradient(180deg, #091a29 0%, #050d17 100%)",
+        "accent": "#38bdf8",
+        "accent_soft": "rgba(56, 189, 248, 0.16)",
+        "border": "rgba(125, 211, 252, 0.2)",
+        "card_bg": "rgba(9, 25, 42, 0.76)",
+        "text_main": "#f0f9ff",
+        "text_muted": "#7dd3fc",
+        "btn_grad": "linear-gradient(90deg, #0284c7, #10b981)",
+        "user_bubble": "linear-gradient(135deg, rgba(2, 132, 199, 0.25), rgba(16, 185, 129, 0.20))",
+        "ai_bubble": "rgba(9, 25, 42, 0.82)"
+    },
+    "Altın İmparatorluk": {
+        "bg_grad": "radial-gradient(circle at 18% 12%, #332409 0%, #171105 58%, #0a0702 100%)",
+        "sidebar_grad": "linear-gradient(180deg, #1f1606 0%, #0f0b03 100%)",
+        "accent": "#facc15",
+        "accent_soft": "rgba(250, 204, 21, 0.16)",
+        "border": "rgba(253, 224, 71, 0.24)",
+        "card_bg": "rgba(33, 24, 8, 0.78)",
+        "text_main": "#fefce8",
+        "text_muted": "#fde047",
+        "btn_grad": "linear-gradient(90deg, #ca8a04, #ea580c)",
+        "user_bubble": "linear-gradient(135deg, rgba(202, 138, 4, 0.26), rgba(234, 88, 12, 0.20))",
+        "ai_bubble": "rgba(33, 24, 8, 0.84)"
+    },
+    "Kuantum Kristal": {
+        "bg_grad": "radial-gradient(circle at 18% 12%, #112a36 0%, #091322 58%, #040811 100%)",
+        "sidebar_grad": "linear-gradient(180deg, #0b1829 0%, #060c17 100%)",
+        "accent": "#22d3ee",
+        "accent_soft": "rgba(34, 211, 238, 0.16)",
+        "border": "rgba(103, 232, 249, 0.22)",
+        "card_bg": "rgba(10, 24, 40, 0.78)",
+        "text_main": "#ecfeff",
+        "text_muted": "#67e8f9",
+        "btn_grad": "linear-gradient(90deg, #06b6d4, #8b5cf6)",
+        "user_bubble": "linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(139, 92, 246, 0.22))",
+        "ai_bubble": "rgba(10, 24, 40, 0.84)"
     }
-    """
+}
 
-st.markdown(f"""
+palet = dict(tema_paletleri.get(tema, tema_paletleri["Koyu Lacivert"]))
+if aktif_ruh_hali != "Normal":
+    palet["accent"] = ruh_ayari["accent"]
+    palet["accent_soft"] = ruh_ayari["glow"]
+    palet["btn_grad"] = ruh_ayari["btn_bg"]
+
+okuma_font_size = "1.05rem" if okuma_modu else "0.96rem"
+okuma_line_height = "1.82" if okuma_modu else "1.58"
+okuma_max_width = "54rem" if okuma_modu else "50rem"
+okuma_chat_bg = "rgba(20, 27, 41, 0.86)" if okuma_modu else palet["ai_bubble"]
+st.markdown(
+    f"""
     <style>
-    [data-testid="stAppDeployButton"] {{display: none !important;}}
-    #MainMenu {{visibility: hidden !important;}}
-    footer {{visibility: hidden !important;}}
+    [data-testid="stAppDeployButton"], #MainMenu, footer {{display: none !important;}}
 
     html, body, [data-testid="stAppViewContainer"], .main, section[data-testid="stMain"] {{
+        background: {palet["bg_grad"]} !important;
+        color: {palet["text_main"]} !important;
         max-width: 100vw !important;
-        width: 100% !important;
         overflow-x: hidden !important;
         box-sizing: border-box !important;
     }}
 
-    .main .block-container {{
-        padding-top: 0.9rem !important;
-        padding-bottom: 2.5rem !important;
-        max-width: 50rem !important;
-        width: 100% !important;
-        margin-left: auto !important;
-        margin-right: auto !important;
-        box-sizing: border-box !important;
-    }}
-
-    @media (max-width: 640px) {{
-        html, body, [data-testid="stAppViewContainer"], .main, section[data-testid="stMain"] {{
-            max-width: 100vw !important;
-            width: 100% !important;
-            overflow-x: clip !important;
-        }}
-        .main .block-container {{
-            padding-left: 0.55rem !important;
-            padding-right: 0.55rem !important;
-            padding-top: 0.5rem !important;
-            padding-bottom: 1.6rem !important;
-            max-width: 100% !important;
-            width: 100% !important;
-        }}
-        h1 {{
-            font-size: 1.85rem !important;
-            max-width: 100% !important;
-            word-wrap: break-word !important;
-        }}
-        .stButton > button,
-        .stFormSubmitButton > button,
-        div[data-testid="stPopover"] > button,
-        .stSelectbox > div > div,
-        .stTextInput > div > div > input {{
-            min-height: 2.25rem !important;
-            min-width: 0 !important;
-            max-width: 100% !important;
-            font-size: 0.84rem !important;
-            padding: 0.25rem 0.45rem !important;
-            box-sizing: border-box !important;
-        }}
-    }}
-
-    @media (max-width: 640px) and (hover: none), (max-width: 640px) and (pointer: coarse) {{
-        /* Sol menüdeki sohbet satırlarında başlık ve ⋮ butonu yan yana düzenli dursun */
-        section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
-            display: flex !important;
-            flex-wrap: nowrap !important;
-            align-items: center !important;
-            gap: 0.3rem !important;
-            width: 100% !important;
-        }}
-        section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
-            flex: 1 1 auto !important;
-            min-width: 0 !important;
-            width: auto !important;
-        }}
-        section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
-            flex: 0 0 2.5rem !important;
-            width: 2.5rem !important;
-            min-width: 2.5rem !important;
-            max-width: 2.5rem !important;
-        }}
-
-        /* Mobilde "Tümü" seçicisine tek dokunuşta açılma kolaylığı */
-        section[data-testid="stSidebar"] .stSelectbox,
-        section[data-testid="stSidebar"] .stSelectbox > div,
-        section[data-testid="stSidebar"] .stSelectbox > div > div {{
-            min-height: 2.55rem !important;
-            touch-action: manipulation !important;
-        }}
-
-        /* Ana ekranda çok sütunlu satırlar alt alta insin */
-        .main [data-testid="stHorizontalBlock"] {{
-            flex-wrap: wrap !important;
-            gap: 0.35rem !important;
-            width: 100% !important;
-            max-width: 100% !important;
-        }}
-        .main [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            min-width: 0 !important;
-            flex: 1 1 100% !important;
-            width: 100% !important;
-        }}
-
-        /* Ana ekrandaki araç çubuğu (4-6 sütunlu satır) alt alta uzamasın, yan yana kalsın */
-        div.st-key-kuantum_arac_satiri [data-testid="stHorizontalBlock"] {{
-            display: flex !important;
-            flex-wrap: nowrap !important;
-            align-items: center !important;
-            gap: 0.25rem !important;
-            width: 100% !important;
-        }}
-        div.st-key-kuantum_arac_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            flex: 1 1 0 !important;
-            min-width: 0 !important;
-            width: auto !important;
-        }}
-        div.st-key-kuantum_arac_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
-            flex: 1.8 1 0 !important;
-        }}
-        div.st-key-kuantum_arac_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
-            flex: 1.5 1 0 !important;
-        }}
-        div.st-key-kuantum_arac_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+3) {{
-            flex: 0 0 2.5rem !important;
-            width: 2.5rem !important;
-            min-width: 2.5rem !important;
-        }}
-        div.st-key-kuantum_arac_satiri .stButton > button,
-        div.st-key-kuantum_arac_satiri div[data-testid="stPopover"] > button,
-        div.st-key-kuantum_arac_satiri .stTextInput > div > div > input,
-        div.st-key-kuantum_arac_satiri .stSelectbox > div > div {{
-            min-height: 2.15rem !important;
-            height: 2.15rem !important;
-            font-size: 0.78rem !important;
-            padding: 0.15rem 0.25rem !important;
-        }}
-
-        /* Metin kutusu + gönder + mikrofon satırı yan yana */
-        div.st-key-kuantum_tek_kutu [data-testid="stHorizontalBlock"],
-        div.st-key-kuantum_tek_kutu div[data-testid="stForm"] [data-testid="stHorizontalBlock"] {{
-            flex-wrap: nowrap !important;
-        }}
-        div.st-key-kuantum_tek_kutu [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1),
-        div.st-key-kuantum_tek_kutu div[data-testid="stForm"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
-            flex: 1 1 78% !important;
-            width: 78% !important;
-        }}
-        div.st-key-kuantum_tek_kutu [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2),
-        div.st-key-kuantum_tek_kutu div[data-testid="stForm"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
-            flex: 0 0 3.1rem !important;
-            width: 3.1rem !important;
-        }}
-
-        /* + Araçlar satırı yan yana */
-        div.st-key-kuantum_arti_satiri [data-testid="stHorizontalBlock"] {{
-            flex-wrap: nowrap !important;
-        }}
-        div.st-key-kuantum_arti_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
-            flex: 0 0 7.5rem !important;
-            width: 7.5rem !important;
-        }}
-        div.st-key-kuantum_arti_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
-            flex: 1 1 0 !important;
-            width: auto !important;
-        }}
-
-        .kuantum-action-bar [data-testid="stHorizontalBlock"] {{
-            flex-wrap: wrap !important;
-            gap: 0.25rem !important;
-        }}
-        .kuantum-action-bar [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            flex: 0 0 2.35rem !important;
-            width: 2.35rem !important;
-        }}
-        .kuantum-action-bar [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(9) {{
-            flex: 0 0 3.1rem !important;
-            width: 3.1rem !important;
-        }}
-        .kuantum-action-bar [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(10) {{
-            display: none !important;
-        }}
-        div[data-testid="stPopoverBody"] {{
-            max-width: 90vw !important;
-            max-height: 75vh !important;
-            overflow-y: auto !important;
-        }}
-        div.st-key-kuantum_tek_kutu div[data-testid="stForm"] {{
-            padding: 0.35rem 0.4rem !important;
-            max-width: 100% !important;
-        }}
-        div.st-key-kuantum_tek_kutu .stTextInput > div > div > input {{
-            min-height: 2.3rem !important;
-            height: 2.3rem !important;
-            font-size: 0.88rem !important;
-        }}
-        div.st-key-kuantum_tek_kutu .stButton > button,
-        div.st-key-kuantum_tek_kutu .stFormSubmitButton > button,
-        div.st-key-kuantum_arti_satiri .stButton > button,
-        div.st-key-kuantum_arti_satiri div[data-testid="stPopover"] > button {{
-            min-height: 2.3rem !important;
-            height: 2.3rem !important;
-            padding: 0 0.35rem !important;
-            font-size: 0.82rem !important;
-        }}
-    }}
-
-    div[data-testid="stChatMessage"] img {{
-        border-radius: 14px !important;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
-        max-width: 100% !important;
-    }}
-
-    div[data-testid="stPopover"] button svg,
-    div[data-testid="stPopover"] button [data-testid="stIconMaterial"],
-    button[data-testid="stPopoverButton"] svg,
-    button[data-testid="stPopoverButton"] [data-testid="stIconMaterial"] {{
-        display: none !important;
-        visibility: hidden !important;
-        width: 0 !important;
-        height: 0 !important;
-    }}
-
-    @keyframes kuantumSpin {{
-        0% {{ transform: rotate(0deg); }}
-        100% {{ transform: rotate(360deg); }}
-    }}
-    .kuantum-spin-overlay {{
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 1.15rem 1rem;
-        margin-top: 0.5rem;
-        border-radius: 14px;
-        background: rgba(15, 23, 42, 0.45);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(148, 163, 184, 0.32);
-    }}
-    .kuantum-spinner {{
-        width: 40px;
-        height: 40px;
-        border: 4px solid rgba(148, 163, 184, 0.25);
-        border-top: 4px solid #60a5fa;
-        border-radius: 50%;
-        animation: kuantumSpin 0.8s linear infinite;
-        margin-bottom: 0.55rem;
-    }}
-    .kuantum-spin-text {{
-        font-size: 0.88rem;
-        font-weight: 600;
-        opacity: 0.92;
-    }}
-    {step_center_css}
-
-    div.st-key-kuantum_tek_kutu,
-    div.st-key-kuantum_arti_satiri {{
-        margin-left: auto !important;
-        margin-right: auto !important;
-        width: 100% !important;
-        max-width: 50rem !important;
-        box-sizing: border-box !important;
-    }}
-    div.st-key-kuantum_tek_kutu {{
-        margin-top: 0.45rem !important;
-        border: none !important;
-        box-shadow: none !important;
-        background: transparent !important;
-    }}
-    div.st-key-kuantum_tek_kutu div[data-testid="stForm"] {{
-        border-radius: 16px !important;
-        padding: 0.45rem 0.6rem !important;
-        background: rgba(15, 23, 42, 0.55) !important;
-        border: 1px solid rgba(45, 212, 191, 0.25) !important;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
-    }}
-    div.st-key-kuantum_tek_kutu [data-testid="stHorizontalBlock"],
-    div.st-key-kuantum_arti_satiri [data-testid="stHorizontalBlock"] {{
-        align-items: center !important;
-        gap: 0.4rem !important;
-    }}
-    div.st-key-kuantum_tek_kutu .stTextInput,
-    div.st-key-kuantum_tek_kutu .stTextInput > div,
-    div.st-key-kuantum_tek_kutu .stTextInput > div > div {{
-        width: 100% !important;
-    }}
-    div.st-key-kuantum_tek_kutu .stTextInput > div > div > input {{
-        border-radius: 10px !important;
-        min-height: 2.5rem !important;
-        height: 2.5rem !important;
-        width: 100% !important;
-        font-size: 0.96rem !important;
-    }}
-    div.st-key-kuantum_tek_kutu .stButton > button,
-    div.st-key-kuantum_tek_kutu .stFormSubmitButton > button,
-    div.st-key-kuantum_arti_satiri .stButton > button,
-    div.st-key-kuantum_arti_satiri div[data-testid="stPopover"] > button {{
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        min-height: 2.5rem !important;
-        height: 2.5rem !important;
-        width: 100% !important;
-        padding: 0 0.5rem !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        border-radius: 10px !important;
-    }}
-
     section[data-testid="stSidebar"] {{
+        background: {palet["sidebar_grad"]} !important;
+        border-right: 1px solid {palet["border"]} !important;
         width: 22rem !important;
         max-width: 85vw !important;
         min-width: 0 !important;
     }}
+
     section[data-testid="stSidebar"] .block-container {{
         padding-top: 0.9rem !important;
         padding-bottom: 1rem !important;
         padding-left: 0.85rem !important;
         padding-right: 0.85rem !important;
     }}
+
     section[data-testid="stSidebar"] div[data-testid="stVerticalBlock"] {{
         gap: 0.35rem !important;
     }}
-    section[data-testid="stSidebar"] .stButton > button {{
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        border-radius: 8px !important;
-        padding: 0.3rem 0.6rem !important;
-        min-height: 2.25rem !important;
-        font-size: 0.9rem !important;
-        font-weight: 600 !important;
-        font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif !important;
-    }}
-    section[data-testid="stSidebar"] div[data-testid="column"]:first-child .stButton > button {{
-        justify-content: flex-start !important;
-        text-align: left !important;
-    }}
-    section[data-testid="stSidebar"] div[data-testid="stPopover"] > button {{
-        width: 100% !important;
-        min-height: 2.25rem !important;
-        height: 2.25rem !important;
-        padding: 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        border-radius: 8px !important;
+
+    .main .block-container {{
+        max-width: {okuma_max_width} !important;
+        padding: 0.9rem 1rem 2.5rem 1rem !important;
+        margin: 0 auto !important;
+        box-sizing: border-box !important;
     }}
 
-    div.st-key-kuantum_ad_soyad_btn .stButton > button {{
-        min-height: 2.75rem !important;
-        height: 2.75rem !important;
-        padding: 0.45rem 0.75rem !important;
-        justify-content: flex-start !important;
-        text-align: left !important;
-        border-radius: 12px !important;
-        font-size: 0.94rem !important;
-        font-weight: 700 !important;
-    }}
-    .kuantum-account-panel-header {{
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
-        padding: 0.55rem 0.65rem;
-        border-radius: 12px;
-        background: rgba(15, 23, 42, 0.72);
-        border: 1px solid rgba(148, 163, 184, 0.25);
-        margin-top: 0.25rem;
-    }}
-    .kuantum-account-avatar {{
-        width: 36px;
-        height: 36px;
-        border-radius: 999px;
-        background: linear-gradient(135deg, #14b8a6, #2563eb);
-        color: #ffffff !important;
-        font-weight: 800;
-        font-size: 0.95rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }}
-    .kuantum-account-meta {{
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-    }}
-    .kuantum-account-name {{
-        font-size: 0.92rem;
-        font-weight: 700;
-        line-height: 1.25;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }}
-    .kuantum-account-sub {{
-        font-size: 0.78rem;
-        opacity: 0.82;
-        line-height: 1.25;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }}
-    .kuantum-google-manage-link {{
-        display: flex;
-        align-items: center;
-        gap: 0.55rem;
-        padding: 0.5rem 0.7rem;
-        border-radius: 12px;
-        background: rgba(30, 41, 59, 0.85);
-        border: 1px solid rgba(148, 163, 184, 0.28);
-        color: #f8fafc !important;
-        text-decoration: none !important;
-        font-size: 0.86rem;
-        font-weight: 600;
-        margin: 0.25rem 0 0.4rem 0;
-    }}
-    .kuantum-google-manage-link:hover {{
-        border-color: rgba(56, 189, 248, 0.65);
-        background: rgba(30, 58, 138, 0.45);
-    }}
-    .kuantum-google-g {{
-        font-weight: 800;
-        font-size: 0.95rem;
-        color: #60a5fa !important;
-        flex-shrink: 0;
-    }}
-    .kuantum-backup-box {{
-        padding: 0.55rem 0.65rem;
-        border-radius: 10px;
-        background: rgba(15, 23, 42, 0.6);
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        margin-top: 0.35rem;
-    }}
-    .kuantum-backup-title {{
-        font-size: 0.8rem;
-        font-weight: 700;
-        opacity: 0.88;
-        margin-bottom: 0.35rem;
-    }}
-    .kuantum-backup-item {{
-        font-size: 0.82rem;
-        padding: 0.22rem 0;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-        word-break: break-all;
-    }}
-    .kuantum-backup-item:last-child {{
-        border-bottom: none;
-    }}
+    @media (max-width: 768px) {{
+        .main .block-container {{
+            max-width: 100% !important;
+            padding: 0.5rem 0.55rem 1.6rem 0.55rem !important;
+        }}
+        h1 {{font-size: 1.85rem !important; word-wrap: break-word !important;}}
 
-    .kuantum-share-box {{
-        background: rgba(15, 23, 42, 0.88);
-        border: 1px solid rgba(45, 212, 191, 0.34);
-        border-radius: 16px;
-        padding: 1rem 1.1rem;
-        margin-bottom: 0.85rem;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-    }}
-    .kuantum-share-title {{
-        font-size: 1.02rem;
-        font-weight: 800;
-        margin-bottom: 0.45rem;
-    }}
-    .kuantum-share-link-bar {{
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.6rem;
-        padding: 0.55rem 0.75rem;
-        border-radius: 10px;
-        background: rgba(30, 41, 59, 0.92);
-        border: 1px solid rgba(148, 163, 184, 0.28);
-        font-size: 0.88rem;
-        word-break: break-all;
-        margin-bottom: 0.75rem;
-    }}
-    .kuantum-social-grid {{
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 0.45rem;
-        margin-bottom: 0.7rem;
-    }}
-    @media (max-width: 640px) {{
-        .kuantum-social-grid {{
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+        /* Sol menü: sohbet başlığı ve ⋮ yan yana, ⋮ sağa taşmasın */
+        section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 0.3rem !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
+            flex: 0 0 2.6rem !important;
+            width: 2.6rem !important;
+            min-width: 2.6rem !important;
+            max-width: 2.6rem !important;
+        }}
+
+        /* Ana ekran araç satırı tek sırada kalsın */
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 0.22rem !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
+            flex: 1.7 1 0 !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
+            flex: 1.4 1 0 !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+3) {{
+            flex: 0 0 2.35rem !important;
+            width: 2.35rem !important;
+            min-width: 2.35rem !important;
+            max-width: 2.35rem !important;
+        }}
+
+        /* Giriş ve + Araçlar satırları yan yana */
+        div[class*="st-key-kuantum_tek_kutu"] [data-testid="stHorizontalBlock"],
+        div[class*="st-key-kuantum_tek_kutu"] div[data-testid="stForm"] [data-testid="stHorizontalBlock"],
+        div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 0.35rem !important;
+        }}
+        div[class*="st-key-kuantum_tek_kutu"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child,
+        div[class*="st-key-kuantum_tek_kutu"] div[data-testid="stForm"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }}
+        div[class*="st-key-kuantum_tek_kutu"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child,
+        div[class*="st-key-kuantum_tek_kutu"] div[data-testid="stForm"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
+            flex: 0 0 3.1rem !important;
+            width: 3.1rem !important;
+        }}
+        div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
+            flex: 0 0 7.5rem !important;
+            width: 7.5rem !important;
+        }}
+        div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
         }}
     }}
-    .kuantum-social-btn {{
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0.25rem;
-        padding: 0.55rem 0.35rem;
-        border-radius: 12px;
-        background: rgba(30, 41, 59, 0.88);
-        border: 1px solid rgba(148, 163, 184, 0.26);
-        color: #f8fafc !important;
-        text-decoration: none !important;
-        font-size: 0.76rem;
-        font-weight: 700;
-        transition: all 0.15s ease;
-    }}
-    .kuantum-social-btn:hover {{
-        border-color: rgba(45, 212, 191, 0.75);
-        background: rgba(19, 78, 74, 0.65);
-    }}
-    .kuantum-social-icon {{
-        font-size: 1rem;
-        font-weight: 800;
-        line-height: 1.1;
-    }}
-    .kuantum-share-note {{
-        font-size: 0.78rem;
-        opacity: 0.78;
-        line-height: 1.4;
-    }}
 
-    .kuantum-pro-card {{
-        background: rgba(15, 23, 42, 0.82);
-        border: 1px solid rgba(45, 212, 191, 0.28);
-        border-radius: 16px;
-        padding: 1.15rem 1.05rem;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
-        overflow-wrap: break-word !important;
-        word-break: break-word !important;
-    }}
-    .kuantum-pro-card.active-plan {{
-        border: 1.5px solid #2dd4bf;
-        box-shadow: 0 0 20px rgba(45, 212, 191, 0.25);
-    }}
-    .kuantum-plan-badge {{
-        display: inline-block;
-        font-size: 0.74rem;
-        font-weight: 700;
-        padding: 0.2rem 0.55rem;
-        border-radius: 999px;
-        background: rgba(45, 212, 191, 0.16);
-        color: #5eead4 !important;
-        margin-bottom: 0.5rem;
-    }}
-    .kuantum-plan-storage {{
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        font-size: 0.82rem;
-        font-weight: 600;
-        padding: 0.28rem 0.6rem;
-        border-radius: 8px;
-        background: rgba(30, 58, 138, 0.45);
-        border: 1px solid rgba(96, 165, 250, 0.3);
-        color: #bae6fd !important;
-        margin-bottom: 0.65rem;
-    }}
-    .kuantum-plan-title {{
-        font-size: 1.18rem;
-        font-weight: 700;
-        margin-bottom: 0.35rem;
-    }}
-    .kuantum-plan-price {{
-        font-size: 1.65rem;
-        font-weight: 800;
-        line-height: 1.1;
-        margin-bottom: 0.85rem;
-    }}
-    .kuantum-plan-price span {{
-        font-size: 0.88rem;
-        font-weight: 500;
-        opacity: 0.78;
-    }}
-    .kuantum-plan-features {{
-        list-style: none;
-        padding: 0;
-        margin: 0 0 0.9rem 0;
-    }}
-    .kuantum-plan-features li {{
-        font-size: 0.88rem;
-        line-height: 1.45;
-        margin-bottom: 0.55rem;
-        display: flex;
-        align-items: flex-start;
-        gap: 0.45rem;
-    }}
-    .kuantum-plan-ideal {{
-        font-size: 0.8rem;
-        opacity: 0.78;
-        border-top: 1px solid rgba(148, 163, 184, 0.2);
-        padding-top: 0.6rem;
-        margin-bottom: 0.75rem;
-    }}
-
-    .kuantum-action-bar .stButton > button {{
-        padding: 0.25rem 0.45rem !important;
-        min-height: 2.25rem !important;
-        height: 2.25rem !important;
-        min-width: 2.4rem !important;
-        width: 2.4rem !important;
-        font-size: 1.05rem !important;
-        line-height: 1 !important;
-        white-space: nowrap !important;
-        border-radius: 8px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif !important;
-    }}
-    .kuantum-action-bar div[data-testid="stPopover"] {{
-        width: 3.4rem !important;
-        min-width: 3.4rem !important;
-        display: inline-flex !important;
-        align-items: center !important;
-    }}
-    .kuantum-action-bar div[data-testid="stPopover"] > button {{
-        width: 3.4rem !important;
-        min-width: 3.4rem !important;
-        min-height: 2.25rem !important;
-        height: 2.25rem !important;
-        padding: 0 0.35rem !important;
-        margin: 0 !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        border-radius: 8px !important;
-    }}
-    .kuantum-disclaimer {{
-        font-size: 0.78rem !important;
-        opacity: 0.72 !important;
-        margin-top: 0.35rem !important;
-        margin-bottom: 0.4rem !important;
-        line-height: 1.35 !important;
-    }}
-    div[data-testid="stAudioInput"] label {{
+    div[data-testid="stPopover"] button svg,
+    div[data-testid="stPopover"] button [data-testid="stIconMaterial"] {{
         display: none !important;
     }}
+
+    div[data-testid="stChatMessage"] {{
+        background: {okuma_chat_bg} !important;
+        border: 1px solid {palet["border"]} !important;
+        border-radius: 14px !important;
+        padding: 0.65rem 0.85rem !important;
+        font-size: {okuma_font_size} !important;
+        line-height: {okuma_line_height} !important;
+    }}
+
+    .stButton > button[kind="primary"] {{
+        background: {palet["btn_grad"]} !important;
+        color: #ffffff !important;
+        border: none !important;
+        font-weight: 600 !important;
+    }}
     </style>
-""", unsafe_allow_html=True)
+    """,
+    unsafe_allow_html=True,
+)if mola_suresi_doldu_mu() and not st.session_state.get("mola_uyari_acik"):
+    st.session_state.mola_uyari_acik = True
 
-with st.sidebar:
-    st.markdown("### ⚡ Kalyora.ai")
-    bilgisayar_modu_aktif = True
-
-    if st.button("✏️ Yeni sohbet", key="yeni_sohbet_btn", use_container_width=True):
-        yeni = yeni_sohbet_olustur("Yeni Sohbet")
-        st.session_state.chats.insert(0, yeni)
-        st.session_state.active_chat_id = yeni["id"]
-        st.session_state.ses_panel_acik = False
-        st.session_state.voice_draft_text = ""
-        st.session_state.pro_uyari = False
-        st.session_state.ayarlar_kullanim_sinirlari_acik = False
-        st.session_state.renaming_chat_id = None
-        st.session_state.tagging_chat_id = None
-        verileri_kaydet()
-        st.rerun()
-
-    sabitli_adet = sum(1 for c in st.session_state.chats if c.get("pinned"))
-    plan_aktif = ucretli_plan_aktif_mi()
-    plus_acik = plus_aktif_mi()
-    pro_acik = pro_aktif_mi()
-    ultra_acik = ultra_aktif_mi()
-    aktif_plan_etiketi = {
-        "plus": "Plus",
-        "pro": "Pro",
-        "ultra": "Ultra"
-    }.get(st.session_state.get("active_plan"), "Pro" if plan_aktif else None)
-    plan_rozet = aktif_plan_etiketi if aktif_plan_etiketi else f"{sabitli_adet}/{MAX_UCRETSIZ_SABITLEME}"
-
-    st.markdown(f"**Tümü** &nbsp; <span style='opacity:0.8;font-size:0.84rem;'>({plan_rozet})</span>", unsafe_allow_html=True)
-
-    etiket_secenekleri = ["Tümü"] + tum_etiketleri_topla()
-    if st.session_state.etiket_filtre not in etiket_secenekleri:
-        st.session_state.etiket_filtre = "Tümü"
-    secilen_etiket_filtre = st.selectbox(
-        "Etiket filtresi",
-        etiket_secenekleri,
-        index=etiket_secenekleri.index(st.session_state.etiket_filtre),
-        label_visibility="collapsed",
-        key="sidebar_tag_filter"
-    )
-    st.session_state.etiket_filtre = secilen_etiket_filtre
-
-    filtrelenmis_sohbetler = [
-        c for c in st.session_state.chats
-        if secilen_etiket_filtre == "Tümü" or secilen_etiket_filtre in (c.get("tags") or [])
-    ]
-
-    sirali_sohbetler = sorted(
-        filtrelenmis_sohbetler,
-        key=lambda x: (0 if x.get("pinned") else 1)
-    )
-
-    if not sirali_sohbetler:
-        st.caption(f"'{secilen_etiket_filtre}' etiketinde sohbet yok.")
-
-    for sohbet in sirali_sohbetler:
-        cid = sohbet["id"]
-        aktif_mi = (cid == st.session_state.active_chat_id)
-        sabitli_mi = bool(sohbet.get("pinned"))
-        okunmadi_mi = bool(sohbet.get("unread"))
-        sohbet_etiketleri = sohbet.get("tags") or []
-
-        col_baslik, col_menu = st.columns([8.3, 1.7], gap="small")
-
-        with col_baslik:
-            on_ek = ("📌 " if sabitli_mi else "") + ("• " if okunmadi_mi else "")
-            etiket_ek = f" [{', '.join(sohbet_etiketleri[:2])}]" if sohbet_etiketleri else ""
-            baslik_metni = f"{on_ek}{sohbet.get('title') or 'Yeni Sohbet'}{etiket_ek}"
-            if st.button(
-                baslik_metni,
-                key=f"open_{cid}",
-                use_container_width=True,
-                type="primary" if aktif_mi else "secondary"
-            ):
-                sohbet["unread"] = False
-                st.session_state.active_chat_id = cid
-                st.session_state.pro_uyari = False
-                st.session_state.ayarlar_kullanim_sinirlari_acik = False
-                verileri_kaydet()
-                st.rerun()
-
-        with col_menu:
-            with st.popover("⋮", use_container_width=True):
-                if st.button("🏷️ Etiket düzenle", key=f"m_tag_{cid}", use_container_width=True):
-                    st.session_state.tagging_chat_id = None if st.session_state.tagging_chat_id == cid else cid
-                    st.rerun()
-
-                if st.button("🔗 Sohbeti paylaşın", key=f"m_share_{cid}", use_container_width=True):
-                    if pro_acik:
-                        st.session_state.share_chat_id = cid
-                        st.rerun()
-                    else:
-                        ucretli_ozellik_uyarisi("Sohbeti Paylaşma & Dışa Aktarma", "Pro")
-                        st.rerun()
-
-                pin_label = "📌 Sabitlemeyi kaldır" if sabitli_mi else "📌 Sabitle"
-                if st.button(pin_label, key=f"m_pin_{cid}", use_container_width=True):
-                    if sabitli_mi:
-                        sohbet["pinned"] = False
-                        st.session_state.pro_uyari = False
-                        verileri_kaydet()
-                        st.rerun()
-                    else:
-                        if not plus_acik and sabitli_adet >= MAX_UCRETSIZ_SABITLEME:
-                            st.session_state.pro_uyari = True
-                            st.rerun()
-                        else:
-                            sohbet["pinned"] = True
-                            st.session_state.pro_uyari = False
-                            verileri_kaydet()
-                            st.rerun()
-
-                if st.button("✏️ Yeniden adlandır", key=f"m_rename_{cid}", use_container_width=True):
-                    st.session_state.renaming_chat_id = cid
-                    st.rerun()
-
-                unread_label = "✉️ Okundu olarak işaretle" if okunmadi_mi else "📩 Okunmadı olarak işaretle"
-                if st.button(unread_label, key=f"m_unread_{cid}", use_container_width=True):
-                    sohbet["unread"] = not okunmadi_mi
-                    verileri_kaydet()
-                    st.rerun()
-
-                if st.button("🗑️ Sil", key=f"m_del_{cid}", use_container_width=True):
-                    st.session_state.chats = [x for x in st.session_state.chats if x["id"] != cid]
-                    if st.session_state.renaming_chat_id == cid:
-                        st.session_state.renaming_chat_id = None
-                    if st.session_state.tagging_chat_id == cid:
-                        st.session_state.tagging_chat_id = None
-                    if st.session_state.share_chat_id == cid:
-                        st.session_state.share_chat_id = None
-                    if not st.session_state.chats:
-                        yeni = yeni_sohbet_olustur("Yeni Sohbet")
-                        st.session_state.chats.append(yeni)
-                        st.session_state.active_chat_id = None
-                    elif st.session_state.active_chat_id == cid:
-                        st.session_state.active_chat_id = None
-                    verileri_kaydet()
-                    st.rerun()
-
-        if st.session_state.tagging_chat_id == cid:
-            mevcut_etiketler = sohbet.get("tags") or []
-            secilen_hazir = st.multiselect(
-                "Etiketler",
-                options=tum_etiketleri_topla(),
-                default=[t for t in mevcut_etiketler if t in tum_etiketleri_topla()],
-                key=f"tag_ms_{cid}"
-            )
-            ozel_etiket = st.text_input(
-                "Yeni etiket (opsiyonel)",
-                placeholder="Örn: Proje, Not",
-                key=f"tag_custom_{cid}"
-            )
-            tc1, tc2 = st.columns(2)
-            with tc1:
-                if st.button("Kaydet", key=f"tag_save_{cid}", use_container_width=True):
-                    birlesik = list(secilen_hazir)
-                    if ozel_etiket.strip():
-                        ek_t = ozel_etiket.strip()[:20]
-                        if ek_t not in birlesik:
-                            birlesik.append(ek_t)
-                    sohbet["tags"] = birlesik
-                    st.session_state.tagging_chat_id = None
-                    verileri_kaydet()
-                    st.rerun()
-            with tc2:
-                if st.button("Kapat", key=f"tag_close_{cid}", use_container_width=True):
-                    st.session_state.tagging_chat_id = None
-                    st.rerun()
-
-        if st.session_state.renaming_chat_id == cid:
-            yeni_ad = st.text_input("Yeni başlık", value=sohbet["title"], key=f"rename_input_{cid}")
-            c_kaydet, c_iptal = st.columns(2)
-            with c_kaydet:
-                if st.button("Kaydet", key=f"rename_save_{cid}", use_container_width=True):
-                    if yeni_ad.strip():
-                        sohbet["title"] = yeni_ad.strip()[:45]
-                        verileri_kaydet()
-                    st.session_state.renaming_chat_id = None
-                    st.rerun()
-            with c_iptal:
-                if st.button("İptal", key=f"rename_cancel_{cid}", use_container_width=True):
-                    st.session_state.renaming_chat_id = None
-                    st.rerun()
-
-        if st.session_state.share_chat_id == cid:
-            paylasim_metni = sohbeti_metne_cevir(sohbet)
-            md_icerik = sohbeti_markdown_cevir(sohbet)
-            json_icerik = sohbeti_json_cevir(sohbet)
-            st.text_area("Paylaşılacak Sohbet Metni", value=paylasim_metni, height=105, key=f"share_area_{cid}")
-            st.download_button(
-                "📥 Metin İndir (.txt)",
-                data=paylasim_metni,
-                file_name=f"Kalyora_{sohbet['title'][:20]}.txt",
-                mime="text/plain",
-                key=f"share_dl_txt_{cid}",
-                use_container_width=True
-            )
-            st.download_button(
-                "📝 Markdown İndir (.md)",
-                data=md_icerik,
-                file_name=f"Kalyora_{sohbet['title'][:20]}.md",
-                mime="text/markdown",
-                key=f"share_dl_md_{cid}",
-                use_container_width=True
-            )
-            st.download_button(
-                "📦 JSON İndir (.json)",
-                data=json_icerik,
-                file_name=f"Kalyora_{sohbet['title'][:20]}.json",
-                mime="application/json",
-                key=f"share_dl_json_{cid}",
-                use_container_width=True
-            )
-            if st.button("Kapat", key=f"share_close_{cid}", use_container_width=True):
-                st.session_state.share_chat_id = None
-                st.rerun()
-
-    if st.session_state.pro_uyari and not plus_acik:
-        st.warning(f"En fazla {MAX_UCRETSIZ_SABITLEME} sohbet ücretsiz sabitlenebilir. 10 üzeri sabitleme için Plus ve üzeri plan gerekir.")
-        if st.button("👑 Planları İncele", use_container_width=True):
-            st.session_state.pro_modal_acik = True
-            st.session_state.odeme_adimi = 0
-            st.session_state.odeme_gecis_bekliyor = False
-            st.session_state.pro_uyari = False
-            st.rerun()
-
-    st.markdown("---")
-
-    with st.expander("🎨 Tema, Karakter & API", expanded=False):
-        temalar = ["Neon Siber (Mat & Göz Dostu ⚡)", "GTA 6 Vice (Wanted ⭐)", "Kalyora Moru", "Karanlık (Dark)"]
-        if ultra_acik:
-            temalar.extend([
-                "💎 Kalyora Ultra Altın & Siber (Ultra)",
-                "🌌 Kalyora Ultra Aurora (Ultra)",
-                "🔥 Kalyora Ultra Kızıl Siber (Ultra)"
-            ])
-        secilen_tema = st.selectbox("Arayüz Teması", temalar)
-        if not ultra_acik:
-            st.caption("🔒 Ekstra **Ultra Temalar** (Altın & Siber, Aurora, Kızıl Siber) Kalyora Ultra planına özeldir.")
-
-        secilen_mod = st.selectbox(
-            "Asistan Karakteri",
-            [
-                "Dengeli & Net (Varsayılan)",
-                "Kodlama Uzmanı (Developer)",
-                "Yaratıcı Yazar & Fikir Üretici",
-                "Hızlı & Kısa Cevaplar"
-            ]
+if st.session_state.get("mola_uyari_acik"):
+    with st.container(key="kuantum_mola_uyarisi"):
+        st.warning(
+            f"☕ **{MOLA_ARALIGI_DAKIKA} dakika oldu!** Kısa bir göz dinlendirme ve su molası vermeye ne dersin?"
         )
-        if plus_acik and secilen_mod in ("Kodlama Uzmanı (Developer)", "Yaratıcı Yazar & Fikir Üretici"):
-            st.caption("✨ Plus Gelişmiş Mod aktif: daha detaylı ve yapılandırılmış yanıt üretilir.")
-
-        if pro_acik:
-            secilen_tarz = st.selectbox(
-                "Yanıt Tarzı & Sıcaklık (Pro+)",
-                list(TARZ_AYARLARI.keys()),
-                index=0
-            )
-            baglam_notu = "son 40 mesaj (Ultra Sınırsız Bağlam)" if ultra_acik else "son 24 mesaj (Pro)"
-            st.caption(f"🎛️ Bağlam & Hafıza Aktif: {baglam_notu} ve uzun oturum desteği açık.")
-        else:
-            secilen_tarz = "Dengeli"
-            st.caption("🔒 Yanıt Tarzı & Sıcaklık (Dengeli / Yaratıcı / Kesin) Pro ve üzeri planlara özeldir.")
-
-        st.markdown("**🔊 Sesli Okuma Hızı**")
-        hiz_secenek = st.radio(
-            "Sesli Okuma Hızı",
-            options=[0.8, 1.0, 1.25],
-            index=[0.8, 1.0, 1.25].index(st.session_state.speak_rate) if st.session_state.speak_rate in (0.8, 1.0, 1.25) else 1,
-            format_func=lambda x: f"{x}x",
-            horizontal=True,
-            label_visibility="collapsed",
-            key="tts_rate_radio"
-        )
-        st.session_state.speak_rate = float(hiz_secenek)
-
-        sistem_api_key = sistem_groq_anahtari_al()
-        if sistem_api_key:
-            api_key = sistem_api_key
-            st.success("✅ Sistem API Bağlantısı Aktif")
-        else:
-            api_key = st.text_input("Groq API Anahtarı", value="", type="password", placeholder="gsk_...")
-            st.caption("Ücretsiz anahtar: console.groq.com")
-
-        pro_durum = st.toggle("👑 Kalyora Pro Aktif", value=pro_acik)
-        if pro_durum != pro_acik:
-            if pro_durum:
-                plan_aktifleştir("pro")
-            else:
-                ucretsiz_plana_don()
-            st.rerun()
-
-    st.markdown("---")
-
-    with st.popover("⚙️ Ayarlar", use_container_width=True):
-        if st.button("⏱️ Kullanım sınırları", key="settings_usage_limits_btn", use_container_width=True):
-            st.session_state.ayarlar_kullanim_sinirlari_acik = not st.session_state.ayarlar_kullanim_sinirlari_acik
-            st.session_state.geri_bildirim_panel_acik = False
-            st.session_state.yardim_panel_acik = False
-            st.session_state.pro_modal_acik = False
-            st.rerun()
-
-        if st.button("💬 Geri bildirim gönder", key="sidebar_feedback_btn", use_container_width=True):
-            st.session_state.geri_bildirim_panel_acik = not st.session_state.geri_bildirim_panel_acik
-            if st.session_state.geri_bildirim_panel_acik:
-                st.session_state.ayarlar_kullanim_sinirlari_acik = False
-                st.session_state.yardim_panel_acik = False
-            st.rerun()
-
-        with st.popover("❓ Yardım", use_container_width=True):
-            if st.button("❓ Yardım Merkezi", key="help_center_btn", use_container_width=True):
-                st.session_state.yardim_panel_acik = True
-                st.session_state.yardim_alt_gorunum = "merkez"
-                st.session_state.ayarlar_kullanim_sinirlari_acik = False
-                st.session_state.geri_bildirim_panel_acik = False
-                st.rerun()
-            if st.button("🛡️ Gizlilik", key="help_privacy_btn", use_container_width=True):
-                st.session_state.yardim_panel_acik = True
-                st.session_state.yardim_alt_gorunum = "gizlilik"
-                st.session_state.ayarlar_kullanim_sinirlari_acik = False
-                st.session_state.geri_bildirim_panel_acik = False
-                st.rerun()
-
-    st.caption(f"⚡ KalyoraAI • v6.57 ({aktif_plan_etiketi or 'Ücretsiz'})")
-
-    hesap_bilgi = st.session_state.account_profile
-    ad_soyad_buton_etiket = f"👤 {hesap_bilgi['full_name']}" if hesap_bilgi.get("full_name") else "👤 Ad Soyad"
-    with st.container(key="kuantum_ad_soyad_btn"):
-        if st.button(ad_soyad_buton_etiket, key="toggle_account_panel_btn", use_container_width=True):
-            st.session_state.hesap_panel_acik = not st.session_state.hesap_panel_acik
-            st.rerun()
-
-    if st.session_state.hesap_panel_acik:
-        goster_ad = hesap_bilgi.get("full_name") or "Ad Soyad"
-        goster_eposta = hesap_bilgi.get("email") or ((hesap_bilgi.get("backup_emails") or [""])[0]) or "E-posta eklenmedi"
-        bas_harf = (
-            "".join(p[0].upper() for p in goster_ad.split()[:2] if p)
-            if hesap_bilgi.get("full_name")
-            else (goster_eposta[0].upper() if goster_eposta and "@" in goster_eposta else "👤")
-        )
-        google_yonetim_url = html.escape(hesap_bilgi.get("google_manage_url") or "https://myaccount.google.com/", quote=True)
-
-        st.markdown(
-            f"""
-            <div class="kuantum-account-panel-header">
-                <div class="kuantum-account-avatar">{html.escape(bas_harf)}</div>
-                <div class="kuantum-account-meta">
-                    <div class="kuantum-account-name">{html.escape(goster_ad)}</div>
-                    <div class="kuantum-account-sub">{html.escape(goster_eposta)}</div>
-                </div>
-            </div>
-            <a class="kuantum-google-manage-link" href="{google_yonetim_url}" target="_blank" rel="noopener noreferrer">
-                <span class="kuantum-google-g">G</span>
-                <span>Google Hesabınızı Yönetin</span>
-            </a>
-            """,
-            unsafe_allow_html=True
-        )
-
-        yedek_epostalar = hesap_bilgi.get("backup_emails") or []
-        if yedek_epostalar:
-            st.markdown('<div class="kuantum-backup-box"><div class="kuantum-backup-title">✉️ Yedek E-postalar</div>', unsafe_allow_html=True)
-            for b_mail in yedek_epostalar:
-                st.markdown(f"<div class='kuantum-backup-item'>{html.escape(b_mail)}</div>", unsafe_allow_html=True)
-            st.markdown("</div>", unsafe_allow_html=True)
-
-if secilen_tema == "Kalyora Moru":
-    st.markdown("""<style>.stApp { background-color: #130f26; color: #e0d9ff; }</style>""", unsafe_allow_html=True)
-elif secilen_tema == "💎 Kalyora Ultra Altın & Siber (Ultra)":
-    st.markdown("""
-        <style>
-        .stApp { background: linear-gradient(135deg, #09080f 0%, #161124 50%, #24190a 100%); color: #fde68a; }
-        .stTextInput>div>div>input { color: #fef3c7; background-color: rgba(24, 18, 10, 0.88); border: 1px solid rgba(251, 191, 36, 0.45); }
-        .stMarkdown, h1, h2, h3, h4, h5, h6, p { color: #fde68a !important; text-shadow: 0 0 10px rgba(251, 191, 36, 0.22); }
-        .stButton>button, .stFormSubmitButton>button, div[data-testid="stPopover"]>button, div[data-testid="stPopoverBody"] .stButton>button {
-            background: linear-gradient(90deg, #78350f, #1e1b4b) !important;
-            color: #fef3c7 !important;
-            font-weight: 600 !important;
-            border: 1px solid rgba(251, 191, 36, 0.5) !important;
-            box-shadow: 0 0 14px rgba(245, 158, 11, 0.25) !important;
-        }
-        .stButton>button:hover, .stFormSubmitButton>button:hover, div[data-testid="stPopover"]>button:hover, div[data-testid="stPopoverBody"] .stButton>button:hover {
-            background: linear-gradient(90deg, #92400e, #312e81) !important;
-            color: #ffffff !important;
-        }
-        </style>
-    """, unsafe_allow_html=True)
-elif secilen_tema == "🌌 Kalyora Ultra Aurora (Ultra)":
-    st.markdown("""
-        <style>
-        .stApp { background: linear-gradient(135deg, #050b18 0%, #0d2238 50%, #1e1035 100%); color: #a5f3fc; }
-        .stTextInput>div>div>input { color: #cffafe; background-color: rgba(8, 22, 40, 0.88); border: 1px solid rgba(34, 211, 238, 0.45); }
-        .stMarkdown, h1, h2, h3, h4, h5, h6, p { color: #a5f3fc !important; text-shadow: 0 0 10px rgba(34, 211, 238, 0.24); }
-        .stButton>button, .stFormSubmitButton>button, div[data-testid="stPopover"]>button, div[data-testid="stPopoverBody"] .stButton>button {
-            background: linear-gradient(90deg, #0e7490, #4c1d95) !important;
-            color: #ecfeff !important;
-            font-weight: 600 !important;
-            border: 1px solid rgba(34, 211, 238, 0.5) !important;
-            box-shadow: 0 0 14px rgba(34, 211, 238, 0.24) !important;
-        }
-        .stButton>button:hover, .stFormSubmitButton>button:hover, div[data-testid="stPopover"]>button:hover, div[data-testid="stPopoverBody"] .stButton>button:hover {
-            background: linear-gradient(90deg, #155e75, #5b21b6) !important;
-            color: #ffffff !important;
-        }
-        </style>
-    """, unsafe_allow_html=True)
-elif secilen_tema == "🔥 Kalyora Ultra Kızıl Siber (Ultra)":
-    st.markdown("""
-        <style>
-        .stApp { background: linear-gradient(135deg, #0b0709 0%, #1f0c14 50%, #2d0f18 100%); color: #fecdd3; }
-        .stTextInput>div>div>input { color: #ffe4e6; background-color: rgba(28, 10, 16, 0.88); border: 1px solid rgba(251, 113, 133, 0.45); }
-        .stMarkdown, h1, h2, h3, h4, h5, h6, p { color: #fecdd3 !important; text-shadow: 0 0 10px rgba(244, 63, 94, 0.24); }
-        .stButton>button, .stFormSubmitButton>button, div[data-testid="stPopover"]>button, div[data-testid="stPopoverBody"] .stButton>button {
-            background: linear-gradient(90deg, #881337, #4c0519) !important;
-            color: #ffe4e6 !important;
-            font-weight: 600 !important;
-            border: 1px solid rgba(251, 113, 133, 0.5) !important;
-            box-shadow: 0 0 14px rgba(244, 63, 94, 0.25) !important;
-        }
-        .stButton>button:hover, .stFormSubmitButton>button:hover, div[data-testid="stPopover"]>button:hover, div[data-testid="stPopoverBody"] .stButton>button:hover {
-            background: linear-gradient(90deg, #9f1239, #881337) !important;
-            color: #ffffff !important;
-        }
-        </style>
-    """, unsafe_allow_html=True)
-elif secilen_tema == "Neon Siber (Mat & Göz Dostu ⚡)":
-    st.markdown("""
-        <style>
-        .stApp { background: linear-gradient(135deg, #07090d 0%, #0d131f 50%, #161426 100%); color: #8ce8d5; }
-        .stTextInput>div>div>input { color: #a3f0e0; background-color: rgba(13, 19, 31, 0.85); border: 1px solid rgba(0, 255, 204, 0.25); }
-        .stMarkdown, h1, h2, h3, h4, h5, h6, p { color: #9ae6d6 !important; text-shadow: 0 0 8px rgba(0, 255, 204, 0.24); }
-        .stButton>button, .stFormSubmitButton>button, div[data-testid="stPopover"]>button, div[data-testid="stPopoverBody"] .stButton>button {
-            background: linear-gradient(90deg, #134e4a, #1e3a8a) !important;
-            color: #ccfbf1 !important;
-            font-weight: 600 !important;
-            border: 1px solid rgba(45, 212, 191, 0.35) !important;
-            box-shadow: 0 0 12px rgba(20, 184, 166, 0.22) !important;
-        }
-        .stButton>button:hover, .stFormSubmitButton>button:hover, div[data-testid="stPopover"]>button:hover, div[data-testid="stPopoverBody"] .stButton>button:hover {
-            background: linear-gradient(90deg, #115e59, #312e81) !important;
-            color: #ffffff !important;
-            box-shadow: 0 0 16px rgba(45, 212, 191, 0.36) !important;
-        }
-        </style>
-    """, unsafe_allow_html=True)
-elif secilen_tema == "GTA 6 Vice (Wanted ⭐)":
-    st.markdown("""
-        <style>
-        .stApp {
-            background: linear-gradient(135deg, rgba(27, 0, 58, 0.9) 0%, rgba(74, 0, 51, 0.8) 50%, rgba(255, 65, 108, 0.7) 100%),
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90' opacity='0.05' fill='%23FFEB3B'%3E⭐%3C/text%3E%3C/svg%3E");
-            background-size: cover, 80px 80px; background-blend-mode: overlay; color: #ffffff;
-        }
-        .stTextInput>div>div>input { color: #000000; background-color: rgba(255, 255, 255, 0.9); }
-        .stMarkdown, h1, h2, h3, h4, h5, h6, p { color: #ffffff !important; text-shadow: 2px 2px 4px #000000; }
-        .stButton>button, .stFormSubmitButton>button, div[data-testid="stPopover"]>button, div[data-testid="stPopoverBody"] .stButton>button {
-            background-color: #ff416c !important;
-            color: white !important;
-            border: none !important;
-        }
-        </style>
-    """, unsafe_allow_html=True)
-
-aktif_ruh_hali_adi = st.session_state.get("ruh_hali_modu", "Normal") if plus_aktif_mi() else "Normal"
-if aktif_ruh_hali_adi not in RUH_HALI_AYARLARI:
-    aktif_ruh_hali_adi = "Normal"
-aktif_ruh_bilgi = RUH_HALI_AYARLARI[aktif_ruh_hali_adi]
-
-if aktif_ruh_hali_adi != "Normal":
-    st.markdown(f"""
-        <style>
-        .stApp {{
-            box-shadow: inset 0 0 65px {aktif_ruh_bilgi['glow']} !important;
-        }}
-        .stButton>button, .stFormSubmitButton>button, div[data-testid="stPopover"]>button, div[data-testid="stPopoverBody"] .stButton>button {{
-            background: {aktif_ruh_bilgi['btn_bg']} !important;
-            color: {aktif_ruh_bilgi['text_color']} !important;
-            border: 1px solid {aktif_ruh_bilgi['accent']} !important;
-            box-shadow: 0 0 14px {aktif_ruh_bilgi['glow']} !important;
-        }}
-        </style>
-    """, unsafe_allow_html=True)
-
-if st.session_state.get("okuma_modu_aktif", False):
-    plus_tipografi_css = """
-        div[data-testid="stChatMessage"] p,
-        div[data-testid="stChatMessage"] li {
-            font-size: 1.06rem !important;
-            line-height: 1.82 !important;
-        }
-    """ if plus_aktif_mi() else ""
-    st.markdown(f"""
-        <style>
-        div[data-testid="stChatMessage"] {{
-            background-color: rgba(24, 32, 44, 0.78) !important;
-            border: 1px solid rgba(148, 163, 184, 0.24) !important;
-            border-radius: 14px !important;
-            padding: 0.75rem 0.95rem !important;
-        }}
-        {plus_tipografi_css}
-        </style>
-    """, unsafe_allow_html=True)
-
-top_left_spacer, top_share_col, top_right_pro = st.columns([5.6, 1.8, 2.6], gap="small")
-with top_share_col:
-    if st.button("🔗 Paylaş", key="top_right_share_btn", use_container_width=True):
-        st.session_state.ust_paylas_panel_acik = not st.session_state.ust_paylas_panel_acik
-        st.session_state.ust_paylas_kopyalandi = False
-        st.rerun()
-
-with top_right_pro:
-    ust_buton_yazi = f"👑 Kalyora {aktif_plan_etiketi} Aktif" if plan_aktif else "👑 Planlar & Pro"
-    if st.button(ust_buton_yazi, key="top_right_pro_btn", use_container_width=True):
-        st.session_state.pro_modal_acik = True
-        st.session_state.odeme_adimi = 1
-        st.session_state.odeme_gecis_bekliyor = False
-        st.session_state.secilen_odeme_plan_id = None
-        st.session_state.ayarlar_kullanim_sinirlari_acik = False
-        st.rerun()
-
-if st.session_state.ust_paylas_panel_acik:
-    paylasim_hedef = aktif_sohbet or (st.session_state.chats[0] if st.session_state.chats else yeni_sohbet_olustur("Kalyora.ai"))
-    paylasim_url = sohbet_paylasim_baglantisi_uret(paylasim_hedef)
-    sosyal_linkler = sosyal_paylasim_linkleri_uret(paylasim_hedef, paylasim_url)
-    with st.container(border=True):
-        p_ust_sol, p_ust_sag = st.columns([8.2, 1.8])
-        with p_ust_sol:
-            st.markdown('<div class="kuantum-share-title">🔗 Paylaşılabilir herkese açık bağlantı</div>', unsafe_allow_html=True)
-        with p_ust_sag:
-            if st.button("✖", key="close_top_share_panel", use_container_width=True):
-                st.session_state.ust_paylas_panel_acik = False
-                st.session_state.ust_paylas_kopyalandi = False
-                st.rerun()
-
-        b_link_col, b_copy_col = st.columns([7.6, 2.4], gap="small")
-        with b_link_col:
-            st.markdown(
-                f'<div class="kuantum-share-link-bar"><span>{html.escape(paylasim_url)}</span></div>',
-                unsafe_allow_html=True
-            )
-        with b_copy_col:
-            if st.button("📋 Bağlantıyı Kopyala", key="copy_top_share_link_btn", use_container_width=True):
-                st.session_state.ust_paylas_kopyalandi = True
-                st.rerun()
-
-        if st.session_state.ust_paylas_kopyalandi:
-            st.success("Bağlantı kopyalandı ✅")
-            guvenli_paylas_url = json.dumps(paylasim_url)
-            components.html(f"""
-                <script>
-                (function() {{
-                    const txt = {guvenli_paylas_url};
-                    if (window.parent && window.parent.navigator && window.parent.navigator.clipboard) {{
-                        window.parent.navigator.clipboard.writeText(txt).catch(() => {{}});
-                    }} else if (navigator.clipboard) {{
-                        navigator.clipboard.writeText(txt).catch(() => {{}});
-                    }}
-                }})();
-                </script>
-            """, height=0, width=0)
-
-        sosyal_kart_meta = [
-            ("LinkedIn", "in", sosyal_linkler["LinkedIn"]),
-            ("Facebook", "f", sosyal_linkler["Facebook"]),
-            ("X", "𝕏", sosyal_linkler["X"]),
-            ("Threads", "@", sosyal_linkler["Threads"]),
-            ("Google", "G", sosyal_linkler["Google"]),
-            ("Reddit", "🤖", sosyal_linkler["Reddit"])
-        ]
-        kartlar_html = "".join(
-            f'<a class="kuantum-social-btn" href="{html.escape(href, quote=True)}" target="_blank" rel="noopener noreferrer">'
-            f'<span class="kuantum-social-icon">{html.escape(ikon)}</span>'
-            f'<span>{html.escape(ad)}</span>'
-            f'</a>'
-            for ad, ikon, href in sosyal_kart_meta
-        )
-        st.markdown(f'<div class="kuantum-social-grid">{kartlar_html}</div>', unsafe_allow_html=True)
-        st.markdown(
-            '<div class="kuantum-share-note">ⓘ Herkese açık bağlantılar yeniden paylaşılabilir. Sorumlu bir şekilde paylaşın, istediğiniz zaman silin. Üçüncü taraflarca yapılan paylaşımlar onların politikalarına tabidir.</div>',
-            unsafe_allow_html=True
-        )
-
-if st.session_state.ayarlar_kullanim_sinirlari_acik and bilgisayar_modu_aktif:
-    now_tr = datetime.datetime.now(TR_TZ)
-    yarin_tr = (now_tr + datetime.timedelta(days=1)).replace(hour=2, minute=35, second=0, microsecond=0)
-    if now_tr.hour < 2 or (now_tr.hour == 2 and now_tr.minute < 35):
-        yarin_tr = now_tr.replace(hour=2, minute=35, second=0, microsecond=0)
-    haftalik_bitis = now_tr + datetime.timedelta(days=5)
-    k_kul = int(st.session_state.get("daily_quota_used", 0))
-    k_lim = gunluk_kota_limiti()
-
-    with st.container(border=True):
-        ks_geri, ks_bas, ks_kapat = st.columns([2.2, 5.8, 2.0])
-        with ks_geri:
-            if st.button("← Sohbete Dön", key="back_to_chat_from_limits_btn", use_container_width=True):
-                st.session_state.ayarlar_kullanim_sinirlari_acik = False
-                st.rerun()
-        with ks_bas:
-            st.markdown("### Kullanım sınırları")
-            st.caption("Kalyora.ai kullanım sınırları planınıza bağlıdır. Gelişmiş modeller ve özellikler kullanım hakkınızı daha fazla tüketebilir.")
-            st.caption("Az önce güncellendi")
-        with ks_kapat:
-            if st.button("Kapat", key="close_usage_limits_btn", use_container_width=True):
-                st.session_state.ayarlar_kullanim_sinirlari_acik = False
-                st.rerun()
-
-        if k_lim is None:
-            st.info("♾️ **Kalyora Ultra Aktif:** Günlük mesaj sınırınız sınırsızdır.")
-            mevcut_yuzde = 0.15
-            mevcut_etiket = "%15 kullanıldı"
-        else:
-            mevcut_yuzde = min(1.0, max(0.0, k_kul / k_lim))
-            mevcut_etiket = f"%{int(round(mevcut_yuzde * 100))} kullanıldı ({k_kul}/{k_lim})"
-            if mevcut_yuzde >= 1.0:
-                st.error("🚫 **Kullanım sınırınıza ulaştınız.** Sınırınız sıfırlanana kadar bazı özellikler kullanılamaz. Hemen devam etmek için yükseltin.")
-
-        if st.button("Yükselt", key="usage_limits_upgrade_btn", use_container_width=True, type="primary"):
-            st.session_state.pro_modal_acik = True
-            st.session_state.ayarlar_kullanim_sinirlari_acik = False
-            st.session_state.odeme_adimi = 0
-            st.session_state.odeme_gecis_bekliyor = False
-            st.rerun()
-
-        st.markdown(f"**Mevcut kullanım** &nbsp; <span style='opacity:0.8;'>Saat {yarin_tr.strftime('%H:%M')} itibarıyla yenilenir</span>", unsafe_allow_html=True)
-        m_bar_col, m_pct_col = st.columns([7.5, 2.5])
-        with m_bar_col:
-            st.progress(mevcut_yuzde)
-        with m_pct_col:
-            st.caption(mevcut_etiket)
-
-        haftalik_oran = 0.11 if not ultra_acik else 0.05
-        st.markdown(f"**Haftalık sınır** &nbsp; <span style='opacity:0.8;'>{haftalik_bitis.strftime('%d %b')} saat 22:35 itibarıyla yenilenir</span>", unsafe_allow_html=True)
-        h_bar_col, h_pct_col = st.columns([7.5, 2.5])
-        with h_bar_col:
-            st.progress(haftalik_oran)
-        with h_pct_col:
-            st.caption(f"%{int(round(haftalik_oran * 100))} kullanıldı")
-
-
-if st.session_state.geri_bildirim_panel_acik:
-    _, gb_sag = st.columns([3.2, 6.8], gap="medium")
-    with gb_sag:
-        with st.container(border=True):
-            gb_bas, gb_kapat = st.columns([8.2, 1.8])
-            with gb_bas:
-                st.markdown("### 💬 Geri bildirim gönder")
-                st.caption("Deneyiminizi iyileştirmek için görüş, hata raporu veya önerilerinizi paylaşın.")
-            with gb_kapat:
-                if st.button("Kapat", key="close_feedback_panel_btn", use_container_width=True):
-                    st.session_state.geri_bildirim_panel_acik = False
-                    st.rerun()
-
-            gb_tur = st.selectbox(
-                "Geri bildirim türü",
-                ["Öneri", "Hata Bildirimi", "Arayüz / Tasarım", "Diğer"],
-                key="feedback_type_select"
-            )
-            gb_metin = st.text_area(
-                "Açıklama",
-                placeholder="Ne yaşadığınızı veya hangi özelliği görmek istediğinizi yazın...",
-                height=90,
-                key="feedback_text_area"
-            )
-            if st.button("Gönder", key="submit_feedback_btn", use_container_width=True, type="primary"):
-                if gb_metin.strip():
-                    json_ok, mail_ok, mail_not = geri_bildirim_isle(
-                        gb_tur,
-                        gb_metin.strip(),
-                        (aktif_sohbet or {}).get("title") or "Yeni Sohbet"
-                    )
-                    if json_ok and mail_ok:
-                        st.success(f"✅ Geri bildiriminiz `{GERI_BILDIRIM_DOSYASI}` dosyasına kaydedildi ve e-postanıza gönderildi!")
-                    elif json_ok:
-                        st.success(f"✅ Geri bildiriminiz `{GERI_BILDIRIM_DOSYASI}` dosyasına kaydedildi.")
-                        st.info(f"ℹ️ {mail_not}")
-                    else:
-                        st.error("⚠️ Geri bildirim kaydedilirken bir sorun oluştu.")
-                    st.rerun()
-                else:
-                    st.warning("Lütfen önce geri bildirim metni girin.")
-
-            if st.session_state.geri_bildirim_gecmisi:
-                st.caption("Son gönderilen geri bildirimler:")
-                for kayit in st.session_state.geri_bildirim_gecmisi[:3]:
-                    st.caption(f"• [{kayit['at']}] **{kayit['type']}**: {kayit['text']}")
-
-if st.session_state.yardim_panel_acik:
-    with st.container(border=True):
-        yd_bas, yd_kapat = st.columns([8.2, 1.8])
-        with yd_bas:
-            if st.session_state.yardim_alt_gorunum == "gizlilik":
-                st.markdown("### 🛡️ Gizlilik")
-            else:
-                st.markdown("### ❓ Yardım Merkezi")
-        with yd_kapat:
-            if st.button("Kapat", key="close_help_panel_btn", use_container_width=True):
-                st.session_state.yardim_panel_acik = False
-                st.rerun()
-
-        if st.session_state.yardim_alt_gorunum == "gizlilik":
-            st.markdown(
-                "- **Yerel Sohbet Kaydı:** Sohbetleriniz yerel JSON dosyasında saklanır.\n"
-                "- **API Anahtarı:** Groq API anahtarınız oturum ve sistem yapılandırması kapsamında işlenir.\n"
-                "- **Yanıt Doğrulama:** Kalyora.ai yapay zeka asistanıdır; kritik bilgileri resmi kaynaklardan doğrulayın."
-            )
-        else:
-            st.markdown(
-                "- **Kullanım Sınırları:** Sol menüdeki **⚙️ Ayarlar > ⏱️ Kullanım sınırları** üzerinden güncel kotayı ve yenilenme saatini görebilirsin.\n"
-                "- **Görsel & Kamera:** `+ Araçlar` menüsünden **🖼️ Fotoğraflar** veya **📷 Kamera** seçerek fotoğraf analiz ettirebilirsin.\n"
-                "- **Klavye Kısayolları:** `Enter` mesaj gönderir, `Shift + Enter` yeni satır ekler, `Esc` açık menü/panel işlemlerinde iptal kolaylığı sağlar."
-            )
-
-if st.session_state.mola_uyari_acik:
-    with st.container(border=True):
-        m_sol, m_sag = st.columns([7.8, 2.2], gap="small")
-        with m_sol:
-            st.markdown("### ⏳ Kısa bir ara verin")
-            st.markdown(
-                f"Bir süredir ({MOLA_ARALIGI_DAKIKA:g} dakikadır) **Kalyora.ai** ile sohbet ediyorsunuz. "
-                "İnsan olmayan bir yapay zeka asistanıyla konuşurken ara vermeniz faydalı olabilir."
-            )
-        with m_sag:
-            st.write("")
-            if st.button("Anladım", key="mola_anladim_btn", use_container_width=True, type="primary"):
-                st.session_state.mola_uyari_acik = False
+        m_col1, m_col2 = st.columns([1, 1], gap="small")
+        with m_col1:
+            if st.button("Mola Verdim (Sayacı Sıfırla)", key="mola_sifirla_btn", use_container_width=True, type="primary"):
                 st.session_state.mola_baslangic_ts = time.monotonic()
+                st.session_state.mola_uyari_acik = False
+                st.rerun()
+        with m_col2:
+            if st.button("Şimdi Değil", key="mola_ertele_btn", use_container_width=True):
+                st.session_state.mola_baslangic_ts = time.monotonic()
+                st.session_state.mola_uyari_acik = False
                 st.rerun()
 
-if st.session_state.odak_tamamlandi:
-    with st.container(border=True):
-        ot_sol, ot_sag = st.columns([7.8, 2.2], gap="small")
-        with ot_sol:
-            st.success("🎯 **25 Dakikalık Odak Seansı Tamamlandı!** Kısa bir nefes alıp istersen yeni bir odak başlatabilirsin.")
-        with ot_sag:
-            if st.button("Tamam", key="odak_tamamlandi_kapat_btn", use_container_width=True):
-                st.session_state.odak_tamamlandi = False
-                st.rerun()
+if st.session_state.get("ucretli_uyari_metni"):
+    st.warning(st.session_state.ucretli_uyari_metni)
+    if st.button("Uyarıyı Kapat", key="ucretli_uyari_kapat_btn"):
+        st.session_state.ucretli_uyari_metni = None
+        st.rerun()
 
-if st.session_state.pro_modal_acik:
-    if not adim_aktif_mi:
-        with st.container(border=True):
-            baslik_col, kapat_col = st.columns([8.2, 1.8])
-            with baslik_col:
-                st.markdown("### Bu Araçlara daha fazla erişim Sağlanabilir: Kalyora.ai")
-                st.caption("Dilediğiniz zaman iptal edebilirsiniz. Plan seçerek Kalyora.ai avantajlarını aktifleştirebilirsiniz.")
-            with kapat_col:
-                if st.button("✖ Kapat", key="close_pro_modal", use_container_width=True):
-                    st.session_state.pro_modal_acik = False
-                    st.session_state.odeme_adimi = 0
-                    st.session_state.odeme_gecis_bekliyor = False
-                    st.session_state.secilen_odeme_plan_id = None
-                    st.rerun()
+ust_sol, ust_sag = st.columns([6.2, 3.8], gap="small")
+with ust_sol:
+    st.markdown("# ⚡ Kalyora.ai")
+    st.caption(
+        f"Aktif Mod: **{mod}** • Tarz: **{tarz}** • Enerji: **{ruh_ayari['badge']}**"
+        + (" • 📖 Okuma Modu" if okuma_modu else "")
+    )
 
-            odeme_akisi_bileseni_ciz("main", plan_aktif)
-    else:
-        odeme_akisi_bileseni_ciz("main", plan_aktif)
-
-
-if not api_key:
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("<h1 style='text-align: center; font-size: 3.2rem;'>⚡ Kalyora.ai</h1>", unsafe_allow_html=True)
-    st.markdown("<h4 style='text-align: center;'>KalyoraAI | Akıllı Asistan Platformu</h4>", unsafe_allow_html=True)
-    col1, col2, col3 = st.columns([1, 2, 1])
-    with col2:
-        st.info("👈 Başlamak için sol menüdeki **Tema, Karakter & API** bölümünden **Groq API Anahtarını** gir.")
-else:
-    client = Groq(api_key=api_key)
-
-    st.markdown("<h1 style='text-align: center; margin-bottom: 0;'>⚡ Kalyora.ai</h1>", unsafe_allow_html=True)
-
-    if aktif_sohbet is None:
-        st.markdown(
-            "<p style='text-align: center; opacity: 0.85; margin-bottom: 0.25rem;'>Yeni bir soru yaz veya sol menüden geçmiş sohbetlerini seç.</p>",
-            unsafe_allow_html=True
+with ust_sag:
+    ust_btn1, ust_btn2 = st.columns(2, gap="small")
+    with ust_btn1:
+        plan_btn_etiket = (
+            "💎 Ultra Aktif" if ultra_aktif_mi()
+            else ("👑 Pro Aktif" if pro_aktif_mi() else ("⚡ Plus Aktif" if plus_aktif_mi() else "✨ Planlar & Pro"))
         )
-    else:
-        aktif_etiket_metni = f" &nbsp; `🏷️ {', '.join(aktif_sohbet.get('tags') or [])}`" if aktif_sohbet.get("tags") else ""
-        st.markdown(
-            f"<p style='text-align: center; opacity: 0.85; margin-bottom: 0.25rem;'>{aktif_sohbet['title']}{aktif_etiket_metni}</p>",
-            unsafe_allow_html=True
-        )
+        if st.button(plan_btn_etiket, key="top_pro_btn", use_container_width=True, type="primary"):
+            st.session_state.pro_modal_acik = not st.session_state.pro_modal_acik
+            st.session_state.odeme_adimi = 0
+            st.session_state.odeme_gecis_bekliyor = False
+            st.rerun()
 
-    if aktif_sohbet is not None:
-        hedef_not_metni = str(aktif_sohbet.get("goal_note") or "").strip()
-        odak_u1, odak_u2, odak_u3 = st.columns([5.2, 2.4, 2.4], gap="small")
-        with odak_u1:
-            if hedef_not_metni:
-                st.caption(f"🎯 **Sohbet Hedefi:** {hedef_not_metni}")
-            else:
-                st.caption("🎯 Sohbet hedef notu eklenmemiş")
-        with odak_u2:
-            if st.button("✏️ Hedef Notu", key="toggle_goal_note_btn", use_container_width=True):
-                st.session_state.hedef_not_duzenle = not st.session_state.hedef_not_duzenle
-                st.rerun()
-        with odak_u3:
-            if st.session_state.odak_aktif:
-                kalan_sn = max(0, int(st.session_state.odak_bitis_ts - time.monotonic()))
-                dk, sn = divmod(kalan_sn, 60)
-                if st.button(f"⏱️ {dk:02d}:{sn:02d} (Durdur)", key="stop_focus_timer_btn", use_container_width=True):
-                    st.session_state.odak_aktif = False
-                    st.rerun()
-            else:
-                if st.button("🎯 25dk Odak", key="start_focus_timer_btn", use_container_width=True):
-                    st.session_state.odak_aktif = True
-                    st.session_state.odak_tamamlandi = False
-                    st.session_state.odak_bitis_ts = time.monotonic() + ODAK_SURESI_SANIYE
-                    st.rerun()
+    with ust_btn2:
+        if st.button("📤 Paylaş", key="top_share_btn", use_container_width=True):
+            st.session_state.ust_paylas_panel_acik = not st.session_state.ust_paylas_panel_acik
+            st.session_state.ust_paylas_kopyalandi = False
+            st.rerun()
+aktif_sohbet = aktif_sohbeti_al()
 
-        if st.session_state.hedef_not_duzenle:
-            with st.container(border=True):
-                yeni_hedef = st.text_input(
-                    "Bu sohbetteki kısa hedef veya karar notu",
-                    value=hedef_not_metni,
-                    placeholder="Örn: Login hatasını çöz ve kodları sadeleştir",
-                    max_chars=180,
-                    key="chat_goal_note_input"
+if st.session_state.get("pro_modal_acik"):
+    with st.container(key="kuantum_pro_modal"):
+        st.markdown("### ✨ Kalyora Planlar & Pro")
+        odeme_akisi_bileseni_ciz("modal", aktif_plan_durumu)
+        if st.button("Kapat", key="close_pro_modal_btn"):
+            st.session_state.pro_modal_acik = False
+            st.session_state.odeme_adimi = 0
+            st.session_state.odeme_gecis_bekliyor = False
+            st.rerun()
+
+if st.session_state.get("ust_paylas_panel_acik"):
+    with st.container(key="kuantum_ust_paylas_panel"):
+        st.markdown("### 📤 Sohbeti Paylaş & Dışa Aktar")
+        if aktif_sohbet:
+            paylas_url = sohbet_paylasim_baglantisi_uret(aktif_sohbet)
+            st.code(paylas_url, language=None)
+            p_col1, p_col2, p_col3 = st.columns(3, gap="small")
+            with p_col1:
+                st.download_button(
+                    "📄 .TXT İndir",
+                    data=sohbeti_metne_cevir(aktif_sohbet).encode("utf-8"),
+                    file_name=f"{aktif_sohbet['title'][:30] or 'sohbet'}.txt",
+                    mime="text/plain",
+                    key="top_dl_txt",
+                    use_container_width=True
                 )
-                hn1, hn2 = st.columns(2)
-                with hn1:
-                    if st.button("Kaydet", key="save_goal_note_btn", use_container_width=True, type="primary"):
-                        aktif_sohbet["goal_note"] = yeni_hedef.strip()[:180]
-                        st.session_state.hedef_not_duzenle = False
-                        verileri_kaydet()
-                        st.rerun()
-                with hn2:
-                    if st.button("Kapat", key="close_goal_note_btn", use_container_width=True):
-                        st.session_state.hedef_not_duzenle = False
-                        st.rerun()
-
-    kota_kullanilan = int(st.session_state.get("daily_quota_used", 0))
-    kota_limit = gunluk_kota_limiti()
-    if kota_limit is None:
-        st.caption(f"📊 Günlük Kullanım: **{kota_kullanilan} mesaj** • ♾️ Kalyora Ultra Sınırsız Kota")
-    else:
-        oran = min(1.0, max(0.0, kota_kullanilan / kota_limit))
-        k_col1, k_col2 = st.columns([6.5, 3.5], gap="small")
-        with k_col1:
-            st.progress(oran)
-        with k_col2:
-            st.caption(f"📊 Günlük Kullanım: **{kota_kullanilan} / {kota_limit}** ({aktif_plan_etiketi or 'Ücretsiz'})")
-
-        kalan_mesaj = kota_limit - kota_kullanilan
-        if kalan_mesaj <= 0:
-            st.error("🚫 Günlük mesaj kotan doldu! Bugünlük yeni mesaj gönderemezsin; plan yükseltebilir veya yarın devam edebilirsin.")
-        elif oran >= 0.8:
-            st.warning(f"⚠️ Günlük kotanın sonuna yaklaşıyorsun! Kalan mesaj hakkın: **{kalan_mesaj}**. Kota dolunca bugünlük yeni mesaj gönderemezsin.")
-
-    okuma_aktif = bool(st.session_state.get("okuma_modu_aktif", False))
-    k_alt2, k_alt3 = st.columns([5.0, 5.0], gap="small")
-    with k_alt2:
-        if plus_aktif_mi():
-            ruh_secenekleri = list(RUH_HALI_AYARLARI.keys())
-            secilen_ruh_hali = st.selectbox(
-                "Ruh Hali Modu",
-                ruh_secenekleri,
-                index=ruh_secenekleri.index(aktif_ruh_hali_adi),
-                label_visibility="collapsed",
-                help="Ruh Hali / Enerji Modu (Plus+)",
-                key="ruh_hali_secici"
-            )
-            if secilen_ruh_hali != aktif_ruh_hali_adi:
-                st.session_state.ruh_hali_modu = secilen_ruh_hali
-                st.rerun()
+            with p_col2:
+                st.download_button(
+                    "📝 .MD İndir",
+                    data=sohbeti_markdown_cevir(aktif_sohbet).encode("utf-8"),
+                    file_name=f"{aktif_sohbet['title'][:30] or 'sohbet'}.md",
+                    mime="text/markdown",
+                    key="top_dl_md",
+                    use_container_width=True
+                )
+            with p_col3:
+                st.download_button(
+                    "🗂️ .JSON İndir",
+                    data=sohbeti_json_cevir(aktif_sohbet).encode("utf-8"),
+                    file_name=f"{aktif_sohbet['title'][:30] or 'sohbet'}.json",
+                    mime="application/json",
+                    key="top_dl_json",
+                    use_container_width=True
+                )
         else:
-            if st.button("🔒 Ruh Hali Modu", key="locked_mood_btn", help="Ruh Hali / Enerji Modu — Plus planına özel", use_container_width=True):
-                ucretli_ozellik_uyarisi("Ruh Hali / Enerji Modu", "Plus")
-                st.rerun()
-    with k_alt3:
-        okuma_btn_yazi = "🌙 Okuma Modu: Açık" if okuma_aktif else "🌙 Okuma Modu"
-        okuma_yardim = (
-            "Göz Dostu / Okuma Modu: Arka plan yumuşatma açık + Plus satır aralığı & yazı boyutu aktif"
-            if plus_aktif_mi() else
-            "Göz Dostu / Okuma Modu: Arka plan yumuşatma açık (Satır aralığı & yazı boyutu Plus planında aktif)"
-        )
-        if st.button(okuma_btn_yazi, key="toggle_reading_mode_btn", help=okuma_yardim, use_container_width=True):
-            st.session_state.okuma_modu_aktif = not okuma_aktif
-            if st.session_state.okuma_modu_aktif and not plus_aktif_mi():
-                st.session_state.ucretli_uyari_metni = (
-                    "🌙 Arka plan yumuşatma aktif! **Satır aralığı ve yazı boyutu rahatlatan mod** "
-                    "Kalyora Plus ve üzeri planlara özeldir."
-                )
+            st.info("Önce açık bir sohbet seç veya yeni bir sohbet başlat.")
+        if st.button("Paylaşım Panelini Kapat", key="close_top_share_btn"):
+            st.session_state.ust_paylas_panel_acik = False
+            st.rerun()
+
+if st.session_state.get("hesap_panel_acik"):
+    with st.container(key="kuantum_hesap_panel"):
+        st.markdown("### 👤 Hesap Bilgileri")
+        hesap_guncel = hesap_verisini_temizle(st.session_state.get("account_profile"))
+        yeni_ad = st.text_input("Ad Soyad", value=hesap_guncel["full_name"], key="acc_name_input")
+        yeni_eposta = st.text_input("E-posta", value=hesap_guncel["email"], key="acc_email_input")
+        if st.button("Hesabı Kaydet", key="save_account_btn", type="primary"):
+            st.session_state.account_profile = hesap_verisini_temizle({
+                "full_name": yeni_ad,
+                "email": yeni_eposta,
+                "google_manage_url": hesap_guncel["google_manage_url"],
+                "backup_emails": hesap_guncel["backup_emails"],
+                "signed_in": bool(yeni_ad.strip() or yeni_eposta.strip())
+            })
             verileri_kaydet()
             st.rerun()
+        if st.button("Hesap Panelini Kapat", key="close_acc_panel_btn"):
+            st.session_state.hesap_panel_acik = False
+            st.rerun()
 
-    st.markdown("<hr style='margin: 0.35rem 0 0.75rem 0;'>", unsafe_allow_html=True)
+if st.session_state.get("ayarlar_kullanim_sinirlari_acik"):
+    with st.container(key="kuantum_ayarlar_panel"):
+        st.markdown("### ⚙️ Ayarlar & Kullanım Durumu")
+        limit = gunluk_kota_limiti()
+        kullanilan = int(st.session_state.get("daily_quota_used", 0))
+        if limit is None:
+            st.write(f"Bugün gönderilen mesaj: **{kullanilan}** (Sınırsız)")
+        else:
+            st.write(f"Bugün kullanılan kota: **{kullanilan} / {limit}**")
+        if st.button("Ayarlar Panelini Kapat", key="close_settings_panel_btn"):
+            st.session_state.ayarlar_kullanim_sinirlari_acik = False
+            st.rerun()
 
-    if st.session_state.get("active_plan") == "plus":
-        r_col1, r_col2 = st.columns([7.0, 3.0], gap="small")
-        with r_col1:
-            st.caption("✨ **Kalyora Plus Aktif:** 100 günlük mesaj, ruh hali modu, okuma modu tipografisi, mini bulmaca, şablonlar ve hızlı özet açık.")
-        with r_col2:
-            rehber_btn_yazi = "📖 Plus Rehberi Kapat" if st.session_state.plus_rehber_acik else "📖 Plus Rehberi"
-            if st.button(rehber_btn_yazi, key="toggle_plus_guide_btn", use_container_width=True):
-                st.session_state.plus_rehber_acik = not st.session_state.plus_rehber_acik
-                st.rerun()
+if st.session_state.get("yardim_panel_acik"):
+    with st.container(key="kuantum_yardim_panel"):
+        st.markdown("### ❓ Yardım & Geri Bildirim")
+        gb_tur = st.selectbox("Konu", ["Öneri", "Hata Bildirimi", "Soru"], key="fb_type_select")
+        gb_metin = st.text_area("Mesajın", placeholder="Görüş veya hata detayını yaz...", key="fb_text_area")
+        if st.button("Gönder", key="fb_submit_btn", type="primary"):
+            if gb_metin and gb_metin.strip():
+                baslik_ref = aktif_sohbet["title"] if aktif_sohbet else "Genel"
+                geri_bildirim_isle(gb_tur, gb_metin, baslik_ref)
+                st.success("Geri bildirimin kaydedildi ✅")
+        if st.button("Yardım Panelini Kapat", key="close_help_panel_btn"):
+            st.session_state.yardim_panel_acik = False
+            st.rerun()
+if not aktif_sohbet:
+    aktif_sohbet = yeni_sohbet_olustur("Yeni Sohbet")
+    st.session_state.chats.insert(0, aktif_sohbet)
+    st.session_state.active_chat_id = aktif_sohbet["id"]
+    verileri_kaydet()
 
-        if st.session_state.plus_rehber_acik:
-            with st.container(border=True):
-                st.markdown("**⚡ Kalyora Plus ile Neler Açıldı?**")
-                st.markdown(
-                    "- **100 Günlük Mesaj Kotası & Sınırsız Sabitleme:** Günlük 100 mesaj hakkı ve sınırsız sohbet sabitleme açık.\n"
-                    "- **Ruh Hali / Enerji Modu:** *Yorgunum*, *Gaza geldim* ve *Kafam karışık* modlarıyla arayüz tonu ve asistan üslubu değişir.\n"
-                    "- **Göz Dostu / Okuma Modu (Satır Aralığı & Yazı Boyutu):** Arka plan yumuşatmaya ek olarak Plus planında satır aralığı ve yazı boyutu rahatlatılır.\n"
-                    "- **Günlük Mini Bulmaca / Bilmece:** Araç çubuğundaki **🧩 Bulmaca** butonuyla tek tıkla bilmece, şifre çözme ve kelime oyunu açabilirsin.\n"
-                    "- **Gelişmiş Kodlama & Fikir Modları:** Sol alttan *Kodlama Uzmanı* veya *Yaratıcı Yazar & Fikir Üretici* seçtiğinde derinleştirilmiş mod çalışır.\n"
-                    "- **Kesintisiz Sesli Kullanım:** Mikrofon (`🎤`) panelinde kesintisiz mod aktif kalır.\n"
-                    "- **Hızlı Dosya & Not Özeti:** `+ Araçlar` içindeki *Dosya Yükleyin* ve *Not Defteri* panellerinde **⚡ Tek Seferde Özetle** butonu açılır.\n"
-                    "- **Hazır Şablon Seçici:** Üstteki şablon kutusundan *Kod Hata Ayıkla*, *Kısa Özet Çıkar*, *İngilizce Çeviri* veya *Beyin Fırtınası* seçebilirsin."
-                )
-
-    elif st.session_state.get("active_plan") == "pro":
-        p_col1, p_col2 = st.columns([7.0, 3.0], gap="small")
-        with p_col1:
-            st.caption("👑 **Kalyora Pro Aktif:** Geniş bağlam (24 mesaj), mesaj favorileri (🔖), web kaynak sentezi, dışa aktarma ve yanıt tarzı açık.")
-        with p_col2:
-            pro_rehber_yazi = "📖 Pro Rehberi Kapat" if st.session_state.pro_rehber_acik else "📖 Pro Rehberi"
-            if st.button(pro_rehber_yazi, key="toggle_pro_guide_btn", use_container_width=True):
-                st.session_state.pro_rehber_acik = not st.session_state.pro_rehber_acik
-                st.rerun()
-
-        if st.session_state.pro_rehber_acik:
-            with st.container(border=True):
-                st.markdown("**👑 Kalyora Pro ile Neler Açıldı?**")
-                st.markdown(
-                    "- **Mesaj Yer İmi (Favoriler):** Yanıtların altındaki **🔖** butonuyla önemli bulduğun yanıtları yıldızlayıp **🔖 Favoriler** listesinde tek yerde görebilirsin.\n"
-                    "- **Daha Geniş Bağlam & Uzun Oturum Desteği:** Sohbet geçmişinden son **24 mesaj** bağlama taşınır ve uzun sohbetlerde konu bütünlüğü korunur.\n"
-                    "- **Detaylı Web Kaynak Sentezi:** Güncel aramalarda daha fazla kaynak toplanıp birlikte sentezlenir ve *Kaynakları Göster* menüsünden incelenir.\n"
-                    "- **Sohbeti Dışa Aktarma & Paylaşma:** Sağ üstteki `📤` menüsünden **.md**, **.json** ve **.txt** olarak indirebilir veya sol menüden paylaşabilirsin.\n"
-                    "- **Yanıt Tarzı & Sıcaklık Ayarı:** Sol alttaki *Tema, Karakter & API* menüsünden **Dengeli / Yaratıcı / Kesin** tarzını seçebilirsin.\n"
-                    "- **Tüm Plus Avantajları:** Ruh hali modu, okuma modu tipografisi, günlük mini bulmaca, şablon seçici, hızlı dosya/not özeti, sınırsız sabitleme ve gelişmiş modlar da dahildir."
-                )
-
-    elif ultra_acik:
-        st.caption("💎 **Kalyora Ultra Aktif:** Hızlı model yönlendirme, 40 mesaj bağlam, PDF/DOCX belge desteği, 3 özel tema ve yedekleme açık.")
-        u_btn1, u_btn2 = st.columns([5.0, 5.0], gap="small")
-        with u_btn1:
-            yedek_btn_yazi = "💾 Yedeklemeyi Kapat" if st.session_state.ultra_yedek_panel_acik else "💾 Yedek & Geri Yükle"
-            if st.button(yedek_btn_yazi, key="toggle_ultra_backup_btn", use_container_width=True):
-                st.session_state.ultra_yedek_panel_acik = not st.session_state.ultra_yedek_panel_acik
-                st.rerun()
-        with u_btn2:
-            ultra_rehber_yazi = "📖 Ultra Rehberi Kapat" if st.session_state.ultra_rehber_acik else "📖 Ultra Rehberi"
-            if st.button(ultra_rehber_yazi, key="toggle_ultra_guide_btn", use_container_width=True):
-                st.session_state.ultra_rehber_acik = not st.session_state.ultra_rehber_acik
-                st.rerun()
-
-        if st.session_state.ultra_yedek_panel_acik:
-            with st.container(border=True):
-                st.markdown("**💾 Kalyora Ultra — Yedekleme & Geri Yükleme (.json)**")
-                st.caption("Tüm sohbetlerini ve ayarlarını tek seferde JSON veya Markdown yedek dosyası olarak indirebilir veya JSON yedeğini geri yükleyebilirsin.")
-                yd_c1, yd_c2 = st.columns(2)
-                with yd_c1:
-                    st.download_button(
-                        "📦 Tüm Sohbet & Ayar Yedeği (.json)",
-                        data=tum_sohbetleri_yedek_json_olustur(secilen_tema, secilen_mod, secilen_tarz),
-                        file_name="Kalyora_Ultra_Tam_Yedek.json",
-                        mime="application/json",
-                        key="ultra_dl_all_json",
-                        use_container_width=True
-                    )
-                with yd_c2:
-                    st.download_button(
-                        "📝 Tüm Sohbetler Arşivi (.md)",
-                        data=tum_sohbetleri_yedek_md_olustur(),
-                        file_name="Kalyora_Ultra_Tum_Sohbetler.md",
-                        mime="text/markdown",
-                        key="ultra_dl_all_md",
-                        use_container_width=True
-                    )
-
-                st.markdown("---")
-                geri_yukle_dosya = st.file_uploader(
-                    "Yedek dosyasını seç (.json)",
-                    type=["json"],
-                    key="ultra_restore_json_uploader"
-                )
-                birlestir_secili = st.checkbox("Mevcut sohbetlerle birleştir (işaretlenmezse üzerine yazar)", value=False, key="ultra_restore_merge")
-                if st.button("♻️ Yedekten Geri Yükle", key="ultra_restore_btn", use_container_width=True):
-                    if geri_yukle_dosya is None:
-                        st.warning("Lütfen önce bir `.json` yedek dosyası seçin.")
-                    else:
-                        try:
-                            ham_json = geri_yukle_dosya.getvalue().decode("utf-8")
-                            basarili, durum_mesaji = yedekten_geri_yukle(ham_json, birlestir=birlestir_secili)
-                            if basarili:
-                                st.success(durum_mesaji)
-                                st.rerun()
-                            else:
-                                st.error(durum_mesaji)
-                        except Exception:
-                            st.error("Yedek dosyası okunamadı.")
-
-        if st.session_state.ultra_rehber_acik:
-            with st.container(border=True):
-                st.markdown("**💎 Kalyora Ultra ile Neler Açıldı?**")
-                st.markdown(
-                    "- **En Yüksek Kullanım Sınırları & Hızlı Model Yönlendirme:** Hızlı/yüksek kapasiteli modeller önceliklendirilir ve yanıt token sınırı 2048'e çıkarılır.\n"
-                    "- **Karmaşık Yazılım, Analiz & Çok Adımlı İş Akışları:** Çok adımlı çözüm, mimari ve risk analizi yönergeleri aktif çalışır.\n"
-                    "- **PDF / DOCX Belge Okuma & Özetleme:** `+ Araçlar > Dosya Yükleyin` içinden `.pdf` ve `.docx` belgelerini okuyup tek seferde özetleyebilirsin.\n"
-                    "- **Yeni Tema Kilidi (3 Özel Tema):** Sol menüdeki *Arayüz Teması* listesinde **💎 Kalyora Ultra Altın & Siber**, **🌌 Kalyora Ultra Aurora** ve **🔥 Kalyora Ultra Kızıl Siber** temaları açılır.\n"
-                    "- **Sınırsız Bağlam & Uzun Oturum:** Son **40 mesaj** bağlama taşınır.\n"
-                    "- **Gelişmiş Dışa Aktarma, Yedekleme & Geri Yükleme:** Üstteki **💾 Yedek & Geri Yükle** panelinden tüm sohbet ve ayarları yedekleyip `.json` dosyasından geri yükleyebilirsin."
-                )
-
-    favori_kayitlari = favori_yanitlari_topla(aktif_sohbet) if aktif_sohbet else []
-
-    with st.container(key="kuantum_arac_satiri"):
-        arac_c1, arac_c2, arac_c3, arac_c4, arac_c5, arac_c6 = st.columns([2.5, 2.2, 1.4, 1.4, 1.2, 1.3], gap="small")
-        with arac_c1:
-            arama_girdisi = st.text_input(
-                "Sohbet içi arama",
-                value=st.session_state.sohbet_arama_metni,
-                placeholder="🔍 Sohbette kelime ara...",
-                label_visibility="collapsed",
-                key="sohbet_ici_arama_input"
+for idx_m, m in enumerate(aktif_sohbet.get("messages") or []):
+    rol = m.get("role", "user")
+    with st.chat_message("user" if rol == "user" else "assistant"):
+        if m.get("image_b64"):
+            st.image(
+                f"data:{m.get('image_mime') or 'image/jpeg'};base64,{m['image_b64']}",
+                caption=m.get("image_caption") or "Yüklenen Görsel"
             )
-            st.session_state.sohbet_arama_metni = arama_girdisi
-        with arac_c2:
-            sablon_listesi = list(PROMPT_SABLONLARI.keys())
-            if plus_acik:
-                mevcut_sablon = st.session_state.secili_sablon if st.session_state.secili_sablon in sablon_listesi else "Standart (Şablon Yok)"
-                secilen_sablon = st.selectbox(
-                    "Hazır Şablon",
-                    sablon_listesi,
-                    index=sablon_listesi.index(mevcut_sablon),
-                    label_visibility="collapsed",
-                    key="aktif_sablon_secici_pro"
-                )
-                st.session_state.secili_sablon = secilen_sablon
+        if m.get("content"):
+            st.markdown(m["content"])
+        if m.get("sources"):
+            with st.expander("🔗 Kaynaklar", expanded=False):
+                for s in m["sources"]:
+                    st.markdown(f"- [{html.escape(str(s.get('title') or 'Kaynak'))}]({html.escape(str(s.get('url') or '#'))})")
+
+with st.container(key="kuantum_arac_satiri"):
+    arac_c1, arac_c2, arac_c3, arac_c4 = st.columns([4.2, 3.2, 1.3, 1.3], gap="small")
+    with arac_c1:
+        sablon_listesi = list(PROMPT_SABLONLARI.keys())
+        secili_sablon_ui = st.selectbox(
+            "Şablon",
+            options=sablon_listesi,
+            index=sablon_listesi.index(st.session_state.secili_sablon)
+            if st.session_state.secili_sablon in sablon_listesi else 0,
+            key="sablon_secici_ui",
+            label_visibility="collapsed"
+        )
+        if secili_sablon_ui != "Standart (Şablon Yok)" and not plus_aktif_mi():
+            ucretli_ozellik_uyarisi("Hazır Prompt Şablonları", "Plus")
+            st.session_state.secili_sablon = "Standart (Şablon Yok)"
+            st.rerun()
+        st.session_state.secili_sablon = secili_sablon_ui
+
+    with arac_c2:
+        ruh_listesi = list(RUH_HALI_AYARLARI.keys())
+        secili_ruh_ui = st.selectbox(
+            "Ruh Hali",
+            options=ruh_listesi,
+            index=ruh_listesi.index(st.session_state.ruh_hali_modu)
+            if st.session_state.ruh_hali_modu in ruh_listesi else 0,
+            key="ruh_hali_secici_ui",
+            label_visibility="collapsed"
+        )
+        if secili_ruh_ui != "Normal" and not plus_aktif_mi():
+            ucretli_ozellik_uyarisi("Ruh Hali / Enerji Modu", "Plus")
+            st.session_state.ruh_hali_modu = "Normal"
+            st.rerun()
+        st.session_state.ruh_hali_modu = secili_ruh_ui
+
+    with arac_c3:
+        if st.button("📖", key="okuma_modu_toggle_btn", help="Göz Dostu Okuma Modu", use_container_width=True):
+            st.session_state.okuma_modu_aktif = not st.session_state.okuma_modu_aktif
+            st.rerun()
+
+    with arac_c4:
+        if st.button("🧩", key="bulmaca_toggle_btn", help="Mini Bulmaca", use_container_width=True):
+            if not plus_aktif_mi():
+                ucretli_ozellik_uyarisi("Günlük Mini Bulmaca", "Plus")
             else:
-                st.session_state.secili_sablon = "Standart (Şablon Yok)"
-                if st.button("🔒 Şablon", key="locked_template_btn", help="Hazır Şablon Seçici (Plus+)", use_container_width=True):
-                    ucretli_ozellik_uyarisi("Hazır Şablon Seçici", "Plus")
-                    st.rerun()
-        with arac_c3:
-            fav_etiket = f"🔖 ({len(favori_kayitlari)})" if pro_acik else "🔒🔖"
-            fav_yardim = f"Mesaj Yer İmleri / Favoriler ({len(favori_kayitlari)}) — Pro+" if pro_acik else "Mesaj Yer İmleri (Favoriler) — Kalyora Pro planına özel (Kilitli)"
-            if st.button(fav_etiket, key="toggle_bookmarks_btn", help=fav_yardim, use_container_width=True):
-                if pro_acik:
-                    st.session_state.favoriler_panel_acik = not st.session_state.favoriler_panel_acik
+                st.session_state.bulmaca_panel_acik = not st.session_state.bulmaca_panel_acik
+            st.rerun()
+
+if st.session_state.get("bulmaca_panel_acik") and plus_aktif_mi():
+    with st.container(key="kuantum_bulmaca_panel"):
+        bulmaca = MINI_BULMACALAR[st.session_state.bulmaca_index % len(MINI_BULMACALAR)]
+        st.markdown(f"### {bulmaca['tur']} — {bulmaca['soru']}")
+        if st.session_state.bulmaca_ipucu_acik:
+            st.info(f"💡 İpucu: {bulmaca['ipucu']}")
+        tahmin = st.text_input("Cevabın", key="bulmaca_tahmin_input", placeholder="Cevabı yaz...")
+        b_c1, b_c2, b_c3 = st.columns(3, gap="small")
+        with b_c1:
+            if st.button("Kontrol Et", key="bulmaca_kontrol_btn", use_container_width=True, type="primary"):
+                temiz_t = (tahmin or "").strip().lower()
+                if any(c in temiz_t for c in bulmaca["cevaplar"]):
+                    st.success(f"🎉 Doğru! {bulmaca['aciklama']}")
                 else:
-                    ucretli_ozellik_uyarisi("Mesaj Yer İmi (Favoriler)", "Pro")
+                    st.error("Henüz değil, bir daha dene veya ipucuna bak.")
+        with b_c2:
+            if st.button("💡 İpucu", key="bulmaca_ipucu_btn", use_container_width=True):
+                st.session_state.bulmaca_ipucu_acik = not st.session_state.bulmaca_ipucu_acik
                 st.rerun()
-        with arac_c4:
-            bulmaca_etiket = "🧩" if plus_acik else "🔒🧩"
-            bulmaca_yardim = "Günlük Mini Bulmaca / Bilmece (Plus+)" if plus_acik else "Günlük Mini Bulmaca / Bilmece — Plus planına özel (Kilitli)"
-            if st.button(bulmaca_etiket, key="toggle_puzzle_btn", help=bulmaca_yardim, use_container_width=True):
-                if plus_acik:
-                    st.session_state.bulmaca_panel_acik = not st.session_state.bulmaca_panel_acik
-                    st.session_state.bulmaca_sonuc = None
-                    st.session_state.bulmaca_ipucu_acik = False
-                else:
-                    ucretli_ozellik_uyarisi("Günlük Mini Bulmaca / Bilmece", "Plus")
+        with b_c3:
+            if st.button("➡️ Sonraki", key="bulmaca_sonraki_btn", use_container_width=True):
+                st.session_state.bulmaca_index = (st.session_state.bulmaca_index + 1) % len(MINI_BULMACALAR)
+                st.session_state.bulmaca_ipucu_acik = False
                 st.rerun()
-        with arac_c5:
-            if st.button("📊", key="toggle_stats_btn", help="Sohbet İstatistikleri", use_container_width=True):
-                st.session_state.istatistik_panel_acik = not st.session_state.istatistik_panel_acik
-                st.rerun()
-        with arac_c6:
-            if pro_acik:
-                with st.popover("📤", help="Sohbeti Dışa Aktar (.md / .json / .txt)", use_container_width=True):
-                    if aktif_sohbet is not None:
-                        st.caption("Sohbeti Dışa Aktar (Pro+)")
-                        st.download_button(
-                            "📝 Markdown (.md)",
-                            data=sohbeti_markdown_cevir(aktif_sohbet),
-                            file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.md",
-                            mime="text/markdown",
-                            key="main_dl_md",
-                            use_container_width=True
-                        )
-                        st.download_button(
-                            "📦 JSON (.json)",
-                            data=sohbeti_json_cevir(aktif_sohbet),
-                            file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.json",
-                            mime="application/json",
-                            key="main_dl_json",
-                            use_container_width=True
-                        )
-                        st.download_button(
-                            "📄 Metin (.txt)",
-                            data=sohbeti_metne_cevir(aktif_sohbet),
-                            file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.txt",
-                            mime="text/plain",
-                            key="main_dl_txt",
-                            use_container_width=True
-                        )
-                    else:
-                        st.caption("Dışa aktarmak için sol menüden bir sohbet seç.")
-            else:
-                if st.button("🔒📤", key="locked_export_btn", help="Sohbeti Dışa Aktar (Pro+ — Kilitli)", use_container_width=True):
-                    ucretli_ozellik_uyarisi("Sohbeti Dışa Aktar (.md / .json / .txt)", "Pro")
-                    st.rerun()
+with st.container(key="kuantum_arti_satiri"):
+    arti_c1, arti_c2 = st.columns([2.2, 7.8], gap="small")
+    with arti_c1:
+        if st.button("➕ Araçlar", key="arti_araclari_toggle_btn", use_container_width=True):
+            st.session_state.arti_araci = None if st.session_state.arti_araci == "acik" else "acik"
+            st.rerun()
+    with arti_c2:
+        st.caption(
+            f"Şablon: **{st.session_state.secili_sablon}**"
+            + (" • 📎 Görsel hazır" if st.session_state.get("pending_image_payload") else "")
+        )
 
-    if st.session_state.favoriler_panel_acik and pro_acik:
-        with st.container(border=True):
-            fv_bas, fv_kapat = st.columns([8.2, 1.8], gap="small")
-            with fv_bas:
-                st.markdown(f"### 🔖 Favori Yanıtlar ({len(favori_kayitlari)})")
-                st.caption("Bu sohbette yer imine eklediğin (🔖) yanıtların tek listesi.")
-            with fv_kapat:
-                if st.button("✖ Kapat", key="close_bookmarks_panel_btn", use_container_width=True):
-                    st.session_state.favoriler_panel_acik = False
-                    st.rerun()
-
-            if aktif_sohbet is None:
-                st.info("Favori yanıtları görmek için sol menüden bir sohbet seç.")
-            elif not favori_kayitlari:
-                st.info("Henüz favori yanıt eklenmedi. Beğendiğin veya önemli bulduğun asistan yanıtının altındaki **🔖** butonuna basarak buraya ekleyebilirsin.")
-            else:
-                for f_item in favori_kayitlari:
-                    f_idx = f_item["index"]
-                    f_msg = f_item["message"]
-                    f_icerik = str(f_msg.get("content") or "")
-                    st.markdown(f"**#{f_idx + 1} Yanıt:**")
-                    st.markdown(f_icerik[:450] + ("..." if len(f_icerik) > 450 else ""))
-                    fc1, fc2, fc3 = st.columns([3.4, 3.4, 3.2], gap="small")
-                    with fc1:
-                        if st.button("💬 Yeni Sohbete Aktar", key=f"fav_transfer_{f_idx}", use_container_width=True):
-                            yeni_sohbete_aktar(f_msg)
-                            st.rerun()
-                    with fc2:
-                        if st.button("📋 Kopyala", key=f"fav_copy_{f_idx}", use_container_width=True):
-                            st.session_state.copied_msg_id = f_msg.get("id") or f"m_{f_idx}"
-                            st.session_state.msg_action_state[f_msg.get("id") or f"m_{f_idx}"] = "copy"
-                            st.rerun()
-                    with fc3:
-                        if st.button("🔖 Kaldır", key=f"fav_remove_{f_idx}", use_container_width=True):
-                            f_msg["bookmarked"] = False
-                            verileri_kaydet()
-                            st.rerun()
-                    st.markdown("---")
-
-    if st.session_state.bulmaca_panel_acik and plus_acik:
-        b_idx = st.session_state.bulmaca_index % len(MINI_BULMACALAR)
-        aktif_bulmaca = MINI_BULMACALAR[b_idx]
-        cozulen_adet = len(set(st.session_state.bulmaca_cozulen_idler))
-
-        with st.container(border=True):
-            b_ust1, b_ust2, b_ust3 = st.columns([6.0, 2.2, 1.8], gap="small")
-            with b_ust1:
-                st.markdown(f"### 🧩 Günlük Mini Bulmaca / Bilmece &nbsp; <span style='font-size:0.85rem;opacity:0.8;'>({aktif_bulmaca['tur']} • Çözülen: {cozulen_adet}/{len(MINI_BULMACALAR)})</span>", unsafe_allow_html=True)
-            with b_ust2:
-                if st.button("🎲 Yeni Bulmaca", key="next_puzzle_btn", use_container_width=True):
-                    st.session_state.bulmaca_index = (b_idx + 1) % len(MINI_BULMACALAR)
-                    st.session_state.bulmaca_sonuc = None
-                    st.session_state.bulmaca_ipucu_acik = False
-                    st.rerun()
-            with b_ust3:
-                if st.button("✖ Kapat", key="close_puzzle_panel_btn", use_container_width=True):
-                    st.session_state.bulmaca_panel_acik = False
-                    st.rerun()
-
-            st.markdown(f"**Soru:** {aktif_bulmaca['soru']}")
-            if st.session_state.bulmaca_ipucu_acik:
-                st.info(f"💡 **İpucu:** {aktif_bulmaca['ipucu']}")
-
-            with st.form(key=f"bulmaca_form_{aktif_bulmaca['id']}"):
-                tahmin_girdisi = st.text_input(
-                    "Cevabın",
-                    placeholder="Cevabını buraya yaz...",
-                    key=f"bulmaca_input_{aktif_bulmaca['id']}"
-                )
-                f_b1, f_b2 = st.columns([5.0, 5.0], gap="small")
-                with f_b1:
-                    kontrol_basildi = st.form_submit_button("✅ Cevabı Kontrol Et", use_container_width=True)
-                with f_b2:
-                    ipucu_basildi = st.form_submit_button("💡 İpucu Göster", use_container_width=True)
-
-            if ipucu_basildi:
-                st.session_state.bulmaca_ipucu_acik = True
-                st.rerun()
-
-            if kontrol_basildi:
-                temiz_tahmin = re.sub(r"[^a-z0-9çğıöşü\s]", "", (tahmin_girdisi or "").lower().strip())
-                temiz_tahmin = re.sub(r"\s+", " ", temiz_tahmin)
-                dogru_mu = any(
-                    temiz_tahmin == c_item or (len(c_item) >= 4 and c_item in temiz_tahmin.split())
-                    for c_item in aktif_bulmaca["cevaplar"]
-                )
-                if dogru_mu:
-                    if aktif_bulmaca["id"] not in st.session_state.bulmaca_cozulen_idler:
-                        st.session_state.bulmaca_cozulen_idler.append(aktif_bulmaca["id"])
-                    st.session_state.bulmaca_sonuc = ("success", f"🎉 Doğru bildin! {aktif_bulmaca['aciklama']}")
-                else:
-                    st.session_state.bulmaca_sonuc = ("warning", "🤔 Tam tutmadı gibi; istersen **İpucu Göster**'e bas veya **Yeni Bulmaca** ile başka bir tane dene.")
-                st.rerun()
-
-            if st.session_state.bulmaca_sonuc:
-                tur_s, metin_s = st.session_state.bulmaca_sonuc
-                if tur_s == "success":
-                    st.success(metin_s)
-                else:
-                    st.warning(metin_s)
-
-    if pro_acik:
-        st.session_state.ucretli_uyari_metni = None
-    elif st.session_state.ucretli_uyari_metni:
-        u_col, k_col = st.columns([8.5, 1.5], gap="small")
-        with u_col:
-            st.warning(st.session_state.ucretli_uyari_metni)
-        with k_col:
-            if st.button("✖", key="close_paid_warning_btn", help="Uyarıyı kapat", use_container_width=True):
-                st.session_state.ucretli_uyari_metni = None
-                st.rerun()
-
-    if st.session_state.istatistik_panel_acik:
-        stats = sohbet_istatistikleri_al(aktif_sohbet) if aktif_sohbet else {
-            "toplam_mesaj": 0, "kullanici_mesaj": 0, "asistan_mesaj": 0, "kelime_sayisi": 0, "karakter_sayisi": 0
-        }
-        with st.container(border=True):
-            st.markdown("**📊 Sohbet İstatistikleri**")
-            s1, s2, s3, s4 = st.columns(4)
-            s1.metric("Toplam Mesaj", stats["toplam_mesaj"])
-            s2.metric("Sen / Kalyora.ai", f"{stats['kullanici_mesaj']} / {stats['asistan_mesaj']}")
-            s3.metric("Kelime", stats["kelime_sayisi"])
-            s4.metric("Karakter", stats["karakter_sayisi"])
-
-    secilen_hizli_komut = ""
-    if aktif_sohbet is None or not aktif_sohbet["messages"]:
-        col1, col2, col3 = st.columns(3)
-        with col1:
-            if st.button("👋 Kendini Tanıt", use_container_width=True):
-                secilen_hizli_komut = "Merhaba, kendini kısaca tanıtır mısın?"
-        with col2:
-            if st.button("💻 Kod Yazdır", use_container_width=True):
-                secilen_hizli_komut = "Bana Python ile basit ve faydalı bir otomasyon fikri ve kodu yaz."
-        with col3:
-            if st.button("💡 Fikir Üret", use_container_width=True):
-                secilen_hizli_komut = "Bana günlük hayatı kolaylaştıracak 3 yaratıcı teknoloji fikri ver."
-    else:
-        hk_cols = st.columns(len(HIZLI_KOMUTLAR), gap="small")
-        for idx_hk, (hk_etiket, hk_metin) in enumerate(HIZLI_KOMUTLAR):
-            with hk_cols[idx_hk]:
-                if st.button(hk_etiket, key=f"quick_cmd_{idx_hk}", use_container_width=True):
-                    secilen_hizli_komut = hk_metin
-
-    yeniden_uret_sorusu = None
-    duzenlenen_mesaj_guncelle = None
-    silinecek_mesaj_idx = None
-    filtre_kelime = st.session_state.sohbet_arama_metni.strip().lower()
-    eslesen_mesaj_sayisi = 0
-
-    if aktif_sohbet is not None:
-        son_kullanici_idx = None
-        for i_m, m_item in enumerate(aktif_sohbet["messages"]):
-            if m_item.get("role") == "user":
-                son_kullanici_idx = i_m
-
-        for idx, message in enumerate(aktif_sohbet["messages"]):
-            message.setdefault("id", f"m_{idx}")
-            message.setdefault("image_b64", None)
-            message.setdefault("image_mime", None)
-            message.setdefault("image_caption", None)
-            message.setdefault("feedback", None)
-            message.setdefault("bookmarked", False)
-            message.setdefault("sources", [])
-            message.setdefault("legal_reported", False)
-
-            if filtre_kelime and filtre_kelime not in str(message.get("content") or "").lower():
-                continue
-            eslesen_mesaj_sayisi += 1
-
-            with st.chat_message(message["role"]):
-                if message.get("image_b64"):
-                    try:
-                        gorsel_ham = base64.b64decode(message["image_b64"])
-                        st.image(gorsel_ham, width=240)
-                    except Exception:
-                        pass
-                if message.get("content"):
-                    st.write(message["content"])
-                mid = message["id"]
-
-                if message["role"] == "user":
-                    if st.session_state.editing_msg_id == mid and idx == son_kullanici_idx:
-                        yeni_soru = st.text_area(
-                            "Mesajı Düzenle",
-                            value=message["content"],
-                            height=85,
-                            key=f"edit_area_{mid}"
-                        )
-                        ec1, ec2 = st.columns([3.0, 2.0])
-                        with ec1:
-                            if st.button("💾 Kaydet & Yenile", key=f"edit_save_{mid}", use_container_width=True, type="primary"):
-                                if yeni_soru.strip():
-                                    duzenlenen_mesaj_guncelle = (idx, yeni_soru.strip())
-                                else:
-                                    st.warning("Mesaj boş bırakılamaz.")
-                        with ec2:
-                            if st.button("İptal", key=f"edit_cancel_{mid}", use_container_width=True):
-                                st.session_state.editing_msg_id = None
-                                st.rerun()
-
-                elif message["role"] == "assistant":
-                    onceki_kullanici_idx = None
-                    onceki_kullanici_metin = ""
-                    for p_idx in range(idx - 1, -1, -1):
-                        p_msg = aktif_sohbet["messages"][p_idx]
-                        if p_msg.get("role") == "user":
-                            onceki_kullanici_idx = p_idx
-                            onceki_kullanici_metin = p_msg.get("content") or ""
-                            break
-
-                    st.markdown('<div class="kuantum-action-bar">', unsafe_allow_html=True)
-                    b1, b2, b3, b4, b5, b6, b7, b8, b9, _ = st.columns(
-                        [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.85, 1.25, 2.1],
-                        gap="small"
-                    )
-
-                    like_aktif = message.get("feedback") == "like"
-                    dislike_aktif = message.get("feedback") == "dislike"
-                    yer_imi_aktif = bool(message.get("bookmarked"))
-
-                    with b1:
-                        if st.button("👍" if not like_aktif else "✅", key=f"like_{mid}", help="Beğen"):
-                            message["feedback"] = None if like_aktif else "like"
-                            verileri_kaydet()
-                            st.rerun()
-                    with b2:
-                        if st.button("👎" if not dislike_aktif else "❌", key=f"dislike_{mid}", help="Beğenme"):
-                            message["feedback"] = None if dislike_aktif else "dislike"
-                            verileri_kaydet()
-                            st.rerun()
-                    with b3:
-                        if st.button("🔄", key=f"regen_{mid}", help="Yeniden oluştur"):
-                            if onceki_kullanici_metin:
-                                yeniden_uret_sorusu = (idx, onceki_kullanici_metin)
-                    with b4:
-                        if st.button("🔗", key=f"share_m_{mid}", help="Paylaş"):
-                            mevcut = st.session_state.msg_action_state.get(mid)
-                            st.session_state.msg_action_state[mid] = None if mevcut == "share" else "share"
-                            st.rerun()
-                    with b5:
-                        if st.button("📋", key=f"copy_m_{mid}", help="Tek tıkla kopyala"):
-                            st.session_state.copied_msg_id = mid
-                            st.session_state.msg_action_state[mid] = "copy"
-                            st.rerun()
-                    with b6:
-                        if st.button("🔊", key=f"tts_m_{mid}", help=f"Sesli oku ({st.session_state.speak_rate}x)"):
-                            st.session_state.speak_text = re.sub(r"[*_`#>-]", " ", message["content"])
-                            st.session_state.speak_nonce += 1
-                            st.rerun()
-                    with b7:
-                        if st.button("⏹️", key=f"tts_stop_{mid}", help="Sesli okumayı durdur"):
-                            st.session_state.speak_text = None
-                            st.session_state.speak_nonce += 100000
-                            st.rerun()
-                    with b8:
-                        fav_icon = ("🔖" if yer_imi_aktif else "📑") if pro_acik else "🔒🔖"
-                        fav_help = (
-                            ("Favorilerden çıkar" if yer_imi_aktif else "Favorilere ekle (Pro+)")
-                            if pro_acik else
-                            "Mesaj Yer İmi (Favoriler) — Kalyora Pro planına özel (Kilitli)"
-                        )
-                        if st.button(fav_icon, key=f"fav_m_{mid}", help=fav_help):
-                            if pro_acik:
-                                message["bookmarked"] = not yer_imi_aktif
-                                verileri_kaydet()
-                            else:
-                                ucretli_ozellik_uyarisi("Mesaj Yer İmi (Favoriler)", "Pro")
-                            st.rerun()
-                    with b9:
-                        with st.popover("⋯"):
-                            if st.button("💬 Yeni Sohbete Aktar", key=f"transfer_m_{mid}", use_container_width=True):
-                                yeni_sohbete_aktar(message)
-                                st.rerun()
-                            if onceki_kullanici_idx is not None and onceki_kullanici_idx == son_kullanici_idx:
-                                u_mid = aktif_sohbet["messages"][onceki_kullanici_idx].get("id") or f"m_{onceki_kullanici_idx}"
-                                if st.button("✏️ Düzenle & Yenile", key=f"edit_from_a_{mid}", use_container_width=True):
-                                    st.session_state.editing_msg_id = None if st.session_state.editing_msg_id == u_mid else u_mid
-                                    st.rerun()
-                            if st.button("🗑️ Mesajı Sil", key=f"del_a_{mid}", use_container_width=True):
-                                silinecek_mesaj_idx = idx
-                            if st.button("⚖️ Yasal Sorunu Bildir", key=f"legal_m_{mid}", use_container_width=True):
-                                message["legal_reported"] = True
-                                st.session_state.msg_action_state[mid] = "legal"
-                                verileri_kaydet()
-                                st.rerun()
-                            if st.button("📚 Kaynakları Göster", key=f"sources_m_{mid}", use_container_width=True):
-                                mevcut = st.session_state.msg_action_state.get(mid)
-                                st.session_state.msg_action_state[mid] = None if mevcut == "sources" else "sources"
-                                st.rerun()
-                    st.markdown("</div>", unsafe_allow_html=True)
-
-                    if st.session_state.copied_msg_id == mid:
-                        st.success("Kopyalandı ✅")
-                        st.session_state.copied_msg_id = None
-
-                    if yer_imi_aktif and pro_acik:
-                        st.caption("🔖 Favorilerde kayıtlı")
-
-                    if like_aktif or dislike_aktif:
-                        st.caption("Geri bildirimin kaydedildi ✅" if like_aktif else "Geri bildirimin kaydedildi 📝")
-
-                    durum = st.session_state.msg_action_state.get(mid)
-                    if durum == "copy":
-                        st.code(message["content"], language=None)
-                    elif durum == "share":
-                        st.text_input("Yanıtı Paylaş", value=message["content"], key=f"share_in_{mid}")
-                    elif durum == "legal":
-                        st.info("⚖️ Yasal sorun bildirimi bu yanıt için kaydedildi. Yanıtlardaki bilgileri resmi veya güvenilir kaynaklardan doğrulayabilirsin.")
-                    elif durum == "sources":
-                        kaynaklar = message.get("sources") or []
-                        if kaynaklar:
-                            for s in kaynaklar:
-                                baslik = s.get("title") or "Kaynak"
-                                url = s.get("url") or ""
-                                if url:
-                                    st.markdown(f"📚 [{baslik}]({url})")
-                                else:
-                                    st.markdown(f"📚 {baslik}")
-                        else:
-                            st.caption("📚 Bu yanıt için özel bir web kaynağı listelenmedi.")
-
-                    st.markdown(
-                        '<div class="kuantum-disclaimer">Kalyora.ai insan değildir. Hata yapabildiğinden verdiği yanıtları doğrulayın.</div>',
-                        unsafe_allow_html=True
-                    )
-
-        if silinecek_mesaj_idx is not None:
-            if 0 <= silinecek_mesaj_idx < len(aktif_sohbet["messages"]):
-                aktif_sohbet["messages"].pop(silinecek_mesaj_idx)
-                aktif_sohbet["updated_at"] = datetime.datetime.now(TR_TZ).strftime("%d.%m %H:%M")
-                st.session_state.editing_msg_id = None
-                verileri_kaydet()
-                st.rerun()
-
-        if duzenlenen_mesaj_guncelle is not None:
-            hedef_u_idx, guncel_soru = duzenlenen_mesaj_guncelle
-            if kota_doldu_mu():
-                st.warning(f"⏳ Günlük mesaj kotana ({gunluk_kota_limiti()}) ulaştın. Daha fazla mesaj için plan yükseltebilir veya yarın tekrar deneyebilirsin.")
-            else:
-                aktif_sohbet["messages"][hedef_u_idx]["content"] = guncel_soru
-                aktif_sohbet["updated_at"] = datetime.datetime.now(TR_TZ).strftime("%d.%m %H:%M")
-                st.session_state.editing_msg_id = None
-
-                sonraki_idx = hedef_u_idx + 1
-                gecmis_kopya = {"messages": aktif_sohbet["messages"][:hedef_u_idx]}
-                yeni_cevap, yeni_kaynaklar = kuantum_yaniti_uret(
-                    client, gecmis_kopya, guncel_soru, secilen_mod, secilen_tarz, st.session_state.secili_sablon,
-                    ruh_hali_adi=aktif_ruh_hali_adi
-                )
-                if sonraki_idx < len(aktif_sohbet["messages"]) and aktif_sohbet["messages"][sonraki_idx].get("role") == "assistant":
-                    aktif_sohbet["messages"][sonraki_idx]["content"] = yeni_cevap
-                    aktif_sohbet["messages"][sonraki_idx]["sources"] = yeni_kaynaklar
-                    aktif_sohbet["messages"][sonraki_idx]["feedback"] = None
-                else:
-                    aktif_sohbet["messages"].insert(sonraki_idx, {
-                        "id": str(uuid.uuid4())[:8],
-                        "role": "assistant",
-                        "content": yeni_cevap,
-                        "image_b64": None,
-                        "image_mime": None,
-                        "image_caption": None,
-                        "feedback": None,
-                        "bookmarked": False,
-                        "sources": yeni_kaynaklar,
-                        "legal_reported": False
-                    })
-                kota_sayacini_artir()
-                verileri_kaydet()
-                st.rerun()
-
-        if filtre_kelime:
-            st.caption(f"🔍 '{st.session_state.sohbet_arama_metni}' için {eslesen_mesaj_sayisi} eşleşen mesaj gösteriliyor.")
-
-        if yeniden_uret_sorusu is not None:
-            hedef_idx, soru_metni = yeniden_uret_sorusu
-            if kota_doldu_mu():
-                st.warning(f"⏳ Günlük mesaj kotana ({gunluk_kota_limiti()}) ulaştın. Daha fazla mesaj için plan yükseltebilir veya yarın tekrar deneyebilirsin.")
-            else:
-                gecmis_kopya = {"messages": aktif_sohbet["messages"][:hedef_idx]}
-                yeni_cevap, yeni_kaynaklar = kuantum_yaniti_uret(
-                    client, gecmis_kopya, soru_metni, secilen_mod, secilen_tarz, st.session_state.secili_sablon,
-                    ruh_hali_adi=aktif_ruh_hali_adi
-                )
-                aktif_sohbet["messages"][hedef_idx]["content"] = yeni_cevap
-                aktif_sohbet["messages"][hedef_idx]["sources"] = yeni_kaynaklar
-                aktif_sohbet["messages"][hedef_idx]["feedback"] = None
-                aktif_sohbet["updated_at"] = datetime.datetime.now(TR_TZ).strftime("%d.%m %H:%M")
-                kota_sayacini_artir()
-                verileri_kaydet()
-                st.rerun()
-
-    kopyalanacak_metin = None
-    if aktif_sohbet is not None and st.session_state.msg_action_state:
-        for k_mid, k_durum in st.session_state.msg_action_state.items():
-            if k_durum == "copy":
-                for m_bul in aktif_sohbet["messages"]:
-                    if m_bul.get("id") == k_mid:
-                        kopyalanacak_metin = str(m_bul.get("content") or "")
-                        break
-
-    if kopyalanacak_metin is not None:
-        guvenli_kopya = json.dumps(kopyalanacak_metin)
-        components.html(f"""
-            <script>
-            (function() {{
-                const txt = {guvenli_kopya};
-                if (window.parent && window.parent.navigator && window.parent.navigator.clipboard) {{
-                    window.parent.navigator.clipboard.writeText(txt).catch(() => {{}});
-                }} else if (navigator.clipboard) {{
-                    navigator.clipboard.writeText(txt).catch(() => {{}});
-                }}
-            }})();
-            </script>
-        """, height=0, width=0)
-
-    if st.session_state.speak_text:
-        guvenli_metin = json.dumps(st.session_state.speak_text[:1200])
-        nonce = st.session_state.speak_nonce
-        rate_val = float(st.session_state.speak_rate)
-        components.html(f"""
-            <script>
-            (function() {{
-                const nonce = {nonce};
-                if (window.parent.__kuantumLastSpeak === nonce) return;
-                window.parent.__kuantumLastSpeak = nonce;
-                const synth = window.parent.speechSynthesis;
-                if (synth) {{
-                    synth.cancel();
-                    const utter = new SpeechSynthesisUtterance({guvenli_metin});
-                    utter.lang = "tr-TR";
-                    utter.rate = {rate_val};
-                    synth.speak(utter);
-                }}
-            }})();
-            </script>
-        """, height=0, width=0)
-    else:
-        stop_nonce = st.session_state.speak_nonce
-        components.html(f"""
-            <script>
-            (function() {{
-                const nonce = {stop_nonce};
-                if (window.parent.__kuantumLastStop === nonce) return;
-                window.parent.__kuantumLastStop = nonce;
-                const synth = window.parent.speechSynthesis;
-                if (synth) {{
-                    synth.cancel();
-                }}
-            }})();
-            </script>
-        """, height=0, width=0)
-
-    if st.session_state.arti_araci == "dosya":
-        with st.container(border=True):
-            st.markdown("**📎 Dosya Yükleyin**")
-            if ultra_acik:
-                st.caption("💎 Ultra Aktif: `.pdf`, `.docx` ve büyük metin/veri dosyaları destekleniyor.")
-            else:
-                st.caption("📄 Temel metin/veri dosyaları açık • `.pdf` ve `.docx` okuma **Kalyora Ultra** planına özeldir.")
-            yuklenen_dosya = st.file_uploader(
-                "Bir dosya seçin",
-                type=["txt", "md", "py", "json", "csv", "log", "html", "pdf", "docx"],
-                key="arti_dosya_input"
-            )
-            ek_not = st.text_input("Dosya hakkında not/soru (opsiyonel)", key="arti_dosya_not")
-            c_gonder, c_ozet, c_kapat = st.columns([4.6, 3.4, 2.0])
-
-            def _dosya_belge_mi(dosya) -> bool:
-                ad = (getattr(dosya, "name", "") or "").lower()
-                return ad.endswith(".pdf") or ad.endswith(".docx")
-
-            with c_gonder:
-                if st.button("📎 Sohbete Gönder", key="gonder_dosya_btn", use_container_width=True):
-                    if yuklenen_dosya is not None:
-                        if _dosya_belge_mi(yuklenen_dosya) and not ultra_acik:
-                            ucretli_ozellik_uyarisi("PDF / DOCX Belge Okuma", "Ultra")
-                            st.rerun()
-                        else:
-                            limit_kr = 3200 if ultra_acik else 1800
-                            ham = dosya_metni_cikar(yuklenen_dosya, max_karakter=limit_kr)
-                            ek_satir = f"\n\nNot: {ek_not.strip()}" if ek_not.strip() else ""
-                            secilen_hizli_komut = f"📎 Dosya ({yuklenen_dosya.name}):\n```\n{ham}\n```{ek_satir}"
-                            st.session_state.arti_araci = None
-                    else:
-                        st.warning("Lütfen önce bir dosya seçin.")
-            with c_ozet:
-                ozet_buton_yazi = "⚡ Tek Seferde Özetle" if plus_acik else "Özetle (Plus+)"
-                if st.button(ozet_buton_yazi, key="ozet_dosya_btn", help="Hızlı Dosya Özeti (Plus+)", use_container_width=True):
-                    if not plus_acik:
-                        ucretli_ozellik_uyarisi("Hızlı Dosya & Not Özeti", "Plus")
-                        st.rerun()
-                    elif yuklenen_dosya is not None:
-                        if _dosya_belge_mi(yuklenen_dosya) and not ultra_acik:
-                            ucretli_ozellik_uyarisi("PDF / DOCX Belge Okuma & Özetleme", "Ultra")
-                            st.rerun()
-                        else:
-                            limit_kr = 3600 if ultra_acik else 2200
-                            ham = dosya_metni_cikar(yuklenen_dosya, max_karakter=limit_kr)
-                            secilen_hizli_komut = hizli_ozet_mesaji_olustur(yuklenen_dosya.name, ham, ek_not)
-                            st.session_state.arti_araci = None
-                    else:
-                        st.warning("Özetlemek için önce bir dosya seçin.")
-            with c_kapat:
-                if st.button("Kapat", key="kapat_dosya_btn", use_container_width=True):
-                    st.session_state.arti_araci = None
-                    st.rerun()
-
-    elif st.session_state.arti_araci == "drive":
-        with st.container(border=True):
-            st.markdown("**☁️ Drive'dan ekleyin**")
-            drive_link = st.text_input("Google Drive dosya adı veya bağlantısı", placeholder="https://drive.google.com/...", key="arti_drive_input")
-            drive_not = st.text_input("Açıklama veya istek", key="arti_drive_not")
-            c_gonder, c_kapat = st.columns([7.5, 2.5])
-            with c_gonder:
-                if st.button("☁️ Drive Öğesini Ekle", key="gonder_drive_btn", use_container_width=True):
-                    if drive_link.strip() or drive_not.strip():
-                        secilen_hizli_komut = f"☁️ Drive Öğesi: {drive_link.strip()} {drive_not.strip()}".strip()
-                        st.session_state.arti_araci = None
-                    else:
-                        st.warning("Lütfen bir Drive bağlantısı veya açıklama girin.")
-            with c_kapat:
-                if st.button("Kapat", key="kapat_drive_btn", use_container_width=True):
-                    st.session_state.arti_araci = None
-                    st.rerun()
-
-    elif st.session_state.arti_araci == "foto":
-        with st.container(border=True):
-            st.markdown("**🖼️ Fotoğraflar — Görsel Yükleme ve Analiz**")
-            if ultra_acik:
-                st.caption("💎 Ultra Aktif: Daha fazla fotoğraf ve ses atma + yüksek çözünürlüklü analiz önceliği açık.")
-            else:
-                st.caption("📱 Telefon veya cihazındaki galeriden fotoğraf seçip analiz ettirebilirsin.")
+if st.session_state.get("arti_araci") == "acik":
+    with st.container(key="kuantum_arti_panel"):
+        ek_col1, ek_col2, ek_col3 = st.columns(3, gap="small")
+        with ek_col1:
             yuklenen_gorsel = st.file_uploader(
-                "Bir görsel dosyası seçin (PNG, JPG, JPEG, WEBP)",
+                "Görsel Yükle",
                 type=["png", "jpg", "jpeg", "webp"],
-                key="arti_gorsel_dosya"
+                key="chat_img_uploader"
             )
             if yuklenen_gorsel is not None:
-                st.image(yuklenen_gorsel, caption=f"Önizleme: {yuklenen_gorsel.name}", width=240)
-            gorsel_sorusu = st.text_input(
-                "Görselle ilgili ne yapayım?",
-                placeholder="Örn: Bu görseldeki kişiyi tanımla veya içindeki metni oku...",
-                key="arti_foto_input"
+                ham_img = yuklenen_gorsel.getvalue()
+                b64_img = base64.b64encode(ham_img).decode("utf-8")
+                mime_img = yuklenen_gorsel.type or "image/jpeg"
+                st.session_state.pending_image_payload = {
+                    "b64": b64_img,
+                    "mime": mime_img,
+                    "caption": yuklenen_gorsel.name,
+                    "question": ""
+                }
+                st.success(f"Görsel eklendi: {yuklenen_gorsel.name}")
+
+        with ek_col2:
+            yuklenen_belge = st.file_uploader(
+                "Belge / Not Özeti",
+                type=["txt", "md", "csv", "json", "docx", "pdf"],
+                key="chat_doc_uploader"
             )
-            c_gonder, c_kapat = st.columns([7.5, 2.5])
-            with c_gonder:
-                if st.button("🖼️ Görseli Analiz Et ve Gönder", key="gonder_foto_btn", use_container_width=True):
-                    if yuklenen_gorsel is not None:
-                        g_bytes = yuklenen_gorsel.getvalue()
-                        b64_veri = base64.b64encode(g_bytes).decode("utf-8")
-                        mime_turu = yuklenen_gorsel.type or "image/png"
-                        soru_metni = gorsel_sorusu.strip() or "Bu görseldeki kişiyi ve sahneyi net ve kısa bir şekilde tanımla."
-                        st.session_state.pending_image_payload = {
-                            "name": yuklenen_gorsel.name,
-                            "mime": mime_turu,
-                            "size_kb": round(len(g_bytes) / 1024, 1),
-                            "b64": b64_veri,
-                            "question": soru_metni
-                        }
-                        secilen_hizli_komut = soru_metni
-                        st.session_state.arti_araci = None
-                    elif gorsel_sorusu.strip():
-                        secilen_hizli_komut = gorsel_sorusu.strip()
-                        st.session_state.arti_araci = None
-                    else:
-                        st.warning("Lütfen bir görsel dosyası seçin veya bir açıklama yazın.")
-            with c_kapat:
-                if st.button("Kapat", key="kapat_foto_btn", use_container_width=True):
-                    st.session_state.arti_araci = None
-                    st.rerun()
-
-    elif st.session_state.arti_araci == "kamera":
-        with st.container(border=True):
-            st.markdown("**📷 Kamera — Canlı Fotoğraf Çek ve Analiz Et**")
-            if ultra_acik:
-                st.caption("💎 Ultra Aktif: Yüksek çözünürlüklü kamera çekimi ve öncelikli analiz açık.")
-            else:
-                st.caption("📱 Telefon veya bilgisayar kamerasıyla anlık fotoğraf çekip Kalyora.ai'a gönderebilirsin.")
-            cekilen_kamera = st.camera_input("Fotoğraf çek", key="arti_kamera_input")
-            kamera_sorusu = st.text_input(
-                "Çekilen fotoğrafla ilgili ne yapayım?",
-                placeholder="Örn: Bu fotoğraftaki kişiyi veya nesneyi tanımla...",
-                key="arti_kamera_soru"
-            )
-            c_gonder, c_kapat = st.columns([7.5, 2.5])
-            with c_gonder:
-                if st.button("📷 Fotoğrafı Analiz Et ve Gönder", key="gonder_kamera_btn", use_container_width=True):
-                    if cekilen_kamera is not None:
-                        k_bytes = cekilen_kamera.getvalue()
-                        b64_veri = base64.b64encode(k_bytes).decode("utf-8")
-                        mime_turu = cekilen_kamera.type or "image/jpeg"
-                        soru_metni = kamera_sorusu.strip() or "Kameradan çekilen bu fotoğraftaki kişiyi ve sahneyi net ve kısa bir şekilde tanımla."
-                        st.session_state.pending_image_payload = {
-                            "name": cekilen_kamera.name or "kamera_cekimi.jpg",
-                            "mime": mime_turu,
-                            "size_kb": round(len(k_bytes) / 1024, 1),
-                            "b64": b64_veri,
-                            "question": soru_metni
-                        }
-                        secilen_hizli_komut = soru_metni
-                        st.session_state.arti_araci = None
-                    else:
-                        st.warning("Lütfen önce kamerayla bir fotoğraf çekin.")
-            with c_kapat:
-                if st.button("Kapat", key="kapat_kamera_btn", use_container_width=True):
-                    st.session_state.arti_araci = None
-                    st.rerun()
-
-    elif st.session_state.arti_araci == "not":
-        with st.container(border=True):
-            st.markdown("**📝 Not Defteri**")
-            not_metni = st.text_area("Notunu buraya yaz veya yapıştır", height=110, key="arti_not_input")
-            c_gonder, c_ozet, c_kapat = st.columns([4.6, 3.4, 2.0])
-            with c_gonder:
-                if st.button("📝 Not Defteri'nden Gönder", key="gonder_not_btn", use_container_width=True):
-                    if not_metni.strip():
-                        secilen_hizli_komut = f"📝 Not Defteri:\n{not_metni.strip()}"
-                        st.session_state.arti_araci = None
-                    else:
-                        st.warning("Lütfen önce bir not yazın.")
-            with c_ozet:
-                not_ozet_yazi = "⚡ Tek Seferde Özetle" if plus_acik else "Özetle (Plus+)"
-                if st.button(not_ozet_yazi, key="ozet_not_btn", help="Hızlı Not Özeti (Plus+)", use_container_width=True):
-                    if not plus_acik:
-                        ucretli_ozellik_uyarisi("Hızlı Dosya & Not Özeti", "Plus")
-                        st.rerun()
-                    elif not_metni.strip():
-                        secilen_hizli_komut = hizli_ozet_mesaji_olustur("Not Defteri", not_metni.strip()[:2200])
-                        st.session_state.arti_araci = None
-                    else:
-                        st.warning("Özetlemek için önce bir not yazın.")
-            with c_kapat:
-                if st.button("Kapat", key="kapat_not_btn", use_container_width=True):
-                    st.session_state.arti_araci = None
-                    st.rerun()
-
-    ses_kaydi = None
-    if st.session_state.ses_panel_acik:
-        ses_kaydi = st.audio_input("Ses kaydı", key="kuantum_ses_kaydi")
-
-    if ses_kaydi is not None:
-        audio_id = hash(ses_kaydi.getvalue())
-        if audio_id != st.session_state.last_audio_id:
-            st.session_state.last_audio_id = audio_id
-            with st.spinner("Sesin algılanıyor..."):
-                cozulen_metin = sesi_metne_cevir(ses_kaydi)
-            if cozulen_metin:
-                st.session_state.voice_draft_text = cozulen_metin
-                if not plus_acik:
-                    st.session_state.ses_panel_acik = False
-            else:
-                st.warning("🎙️ Ses net anlaşılamadı, lütfen tekrar konuş veya yazarak sor.")
-
-    with st.container(key="kuantum_arti_satiri"):
-        a_plus, a_durum = st.columns([2.2, 7.8], gap="small")
-        with a_plus:
-            with st.popover("＋ Araçlar", help="Daha fazla yükleme ve araç", use_container_width=True):
-                if st.button("📎 Dosya Yükleyin", key="menu_dosya_yukle", use_container_width=True):
-                    st.session_state.arti_araci = "dosya"
-                    st.rerun()
-                if st.button("☁️ Drive'dan ekleyin", key="menu_drive_ekle", use_container_width=True):
-                    st.session_state.arti_araci = "drive"
-                    st.rerun()
-                if st.button("🖼️ Fotoğraflar", key="menu_fotograflar_direkt", use_container_width=True):
-                    st.session_state.arti_araci = "foto"
-                    st.rerun()
-                if st.button("📷 Kamera", key="menu_kamera_direkt", use_container_width=True):
-                    st.session_state.arti_araci = "kamera"
-                    st.rerun()
-                if st.button("⋯ Diğer Yüklemeler", key="menu_diger_yuklemeler", use_container_width=True):
-                    st.session_state.diger_yuklemeler_acik = not st.session_state.diger_yuklemeler_acik
-                    st.rerun()
-                if st.session_state.diger_yuklemeler_acik:
-                    st.markdown("---")
-                    if st.button("🖼️ Fotoğraflar", key="menu_google_fotograflar", use_container_width=True):
-                        st.session_state.arti_araci = "foto"
-                        st.rerun()
-                    if st.button("📷 Kamera", key="menu_kamera_diger", use_container_width=True):
-                        st.session_state.arti_araci = "kamera"
-                        st.rerun()
-                    if st.button("📝 Not Defteri", key="menu_not_defteri", use_container_width=True):
-                        st.session_state.arti_araci = "not"
-                        st.rerun()
-        with a_durum:
-            if st.session_state.voice_draft_text:
-                st.caption(f"🎙️ Algılanan ses kutuda hazır: **{st.session_state.voice_draft_text}** — göndermek için ↑ tuşuna bas.")
-            elif st.session_state.arti_araci:
-                aktif_arac_etiket = {
-                    "dosya": "📎 Dosya yükleme paneli açık",
-                    "drive": "☁️ Drive ekleme paneli açık",
-                    "foto": "🖼️ Fotoğraflar paneli açık",
-                    "kamera": "📷 Kamera paneli açık",
-                    "not": "📝 Not Defteri paneli açık"
-                }.get(st.session_state.arti_araci, "")
-                if aktif_arac_etiket:
-                    st.caption(aktif_arac_etiket)
-
-    prompt = None
-    with st.container(key="kuantum_tek_kutu"):
-        k_form, k_mic = st.columns([9.0, 1.0], gap="small")
-
-        with k_form:
-            form_input_key = f"kuantum_yazi_input_{aktif_sohbet_id}_{hash(st.session_state.voice_draft_text)}"
-            with st.form(key=f"kuantum_mesaj_formu_{aktif_sohbet_id}", clear_on_submit=True):
-                f_yazi, f_gonder = st.columns([9.0, 1.0], gap="small")
-                with f_yazi:
-                    girilen_yazi = st.text_input(
-                        "Mesaj",
-                        value=st.session_state.voice_draft_text,
-                        placeholder="Kalyora.ai'a bir şeyler sor...",
-                        label_visibility="collapsed",
-                        key=form_input_key
+            if yuklenen_belge is not None:
+                if not plus_aktif_mi():
+                    ucretli_ozellik_uyarisi("Hızlı Dosya & Not Özeti", "Plus")
+                else:
+                    cikartilan_metin = dosya_metni_cikar(yuklenen_belge)
+                    st.session_state.voice_draft_text = hizli_ozet_mesaji_olustur(
+                        yuklenen_belge.name, cikartilan_metin
                     )
-                with f_gonder:
-                    gonder_basildi = st.form_submit_button("↑", help="Gönder", use_container_width=True)
+                    st.session_state.arti_araci = None
+                    st.rerun()
 
-                if gonder_basildi and girilen_yazi and girilen_yazi.strip():
-                    prompt = girilen_yazi.strip()
-                    st.session_state.voice_draft_text = ""
+        with ek_col3:
+            ses_kaydi = st.audio_input("Sesli Mesaj", key="chat_audio_input")
+            if ses_kaydi is not None:
+                ses_id = f"{ses_kaydi.name}_{ses_kaydi.size}"
+                if st.session_state.get("last_audio_id") != ses_id:
+                    st.session_state.last_audio_id = ses_id
+                    cozulen_metin = sesi_metne_cevir(ses_kaydi)
+                    if cozulen_metin:
+                        st.session_state.voice_draft_text = cozulen_metin
+                        st.session_state.arti_araci = None
+                        st.rerun()
+                    else:
+                        st.warning("Ses anlaşılamadı, tekrar deneyebilirsin.")
 
-        with k_mic:
-            if st.button("🎤", key="kuantum_mikrofon_btn", help="Sesli Mesaj", use_container_width=True):
-                st.session_state.ses_panel_acik = not st.session_state.ses_panel_acik
-                st.rerun()
+with st.container(key="kuantum_tek_kutu"):
+    with st.form(key="kuantum_mesaj_formu", clear_on_submit=True):
+        f_col1, f_col2 = st.columns([8.5, 1.5], gap="small")
+        with f_col1:
+            kullanici_girdisi = st.text_input(
+                "Mesajını yaz",
+                value=st.session_state.get("voice_draft_text", ""),
+                placeholder="Kalyora.ai'a bir şey sor...",
+                label_visibility="collapsed"
+            )
+        with f_col2:
+            gonder_basildi = st.form_submit_button("➤", use_container_width=True, type="primary")
 
-    if secilen_hizli_komut:
-        prompt = secilen_hizli_komut
+if gonder_basildi:
+    st.session_state.voice_draft_text = ""
+    soru_metni = (kullanici_girdisi or "").strip()
+    aktif_gorsel = st.session_state.get("pending_image_payload")
 
-    if prompt:
+    if not soru_metni and aktif_gorsel:
+        soru_metni = "Bu görseli analiz et ve ne gördüğünü açıkla."
+
+    if soru_metni or aktif_gorsel:
         if kota_doldu_mu():
-            st.warning(f"⏳ Günlük mesaj kotana ({gunluk_kota_limiti()}) ulaştın. Daha fazla mesaj için plan yükseltebilir veya yarın tekrar deneyebilirsin.")
+            limit_deger = gunluk_kota_limiti()
+            st.warning(
+                f"⏳ Bugünkü **{limit_deger}** mesaj kotan doldu. "
+                "Daha yüksek kota için **Planlar & Pro** bölümünü inceleyebilirsin."
+            )
         else:
-            if aktif_sohbet is None:
-                yeni_sohbet = yeni_sohbet_olustur("Yeni Sohbet")
-                st.session_state.chats.insert(0, yeni_sohbet)
-                st.session_state.active_chat_id = yeni_sohbet["id"]
-                aktif_sohbet = yeni_sohbet
+            kota_sayacini_artir()
+            if aktif_gorsel:
+                aktif_gorsel["question"] = soru_metni
 
-            gorsel_is_tek = st.session_state.pending_image_payload
-            st.session_state.pending_image_payload = None
-
-            baslik_kaynagi = prompt or (gorsel_is_tek.get("name") if gorsel_is_tek else "Yeni Sohbet")
-            if not aktif_sohbet["messages"] and aktif_sohbet["title"] == "Yeni Sohbet":
-                aktif_sohbet["title"] = baslik_uret(baslik_kaynagi)
-            aktif_sohbet["updated_at"] = datetime.datetime.now(TR_TZ).strftime("%d.%m %H:%M")
-            aktif_sohbet["messages"].append({
+            yeni_kullanici_mesaji = {
                 "id": str(uuid.uuid4())[:8],
                 "role": "user",
-                "content": prompt,
-                "image_b64": gorsel_is_tek.get("b64") if gorsel_is_tek else None,
-                "image_mime": gorsel_is_tek.get("mime") if gorsel_is_tek else None,
-                "image_caption": gorsel_is_tek.get("name") if gorsel_is_tek else None,
+                "content": soru_metni,
+                "image_b64": aktif_gorsel.get("b64") if aktif_gorsel else None,
+                "image_mime": aktif_gorsel.get("mime") if aktif_gorsel else None,
+                "image_caption": aktif_gorsel.get("caption") if aktif_gorsel else None,
                 "feedback": None,
                 "bookmarked": False,
                 "sources": [],
                 "legal_reported": False
-            })
-            kota_sayacini_artir()
-            verileri_kaydet()
+            }
+            aktif_sohbet["messages"].append(yeni_kullanici_mesaji)
 
-            cevap, bulunan_kaynaklar = kuantum_yaniti_uret(
-                client,
-                aktif_sohbet,
-                prompt,
-                secilen_mod,
-                secilen_tarz,
-                st.session_state.secili_sablon,
-                gorsel_payload=gorsel_is_tek,
-                ruh_hali_adi=aktif_ruh_hali_adi
+            if aktif_sohbet["title"] == "Yeni Sohbet":
+                aktif_sohbet["title"] = baslik_uret(
+                    soru_metni or (aktif_gorsel.get("caption") if aktif_gorsel else "Görsel Sohbet")
+                )
+
+            aktif_sohbet["updated_at"] = datetime.datetime.now(TR_TZ).strftime("%d.%m %H:%M")
+            aktif_sohbet["unread"] = False
+
+            # Aktif sohbeti listenin başına taşı
+            st.session_state.chats = [aktif_sohbet] + [
+                c for c in st.session_state.chats if c["id"] != aktif_sohbet["id"]
+            ]
+
+            aktif_api_key = (
+                st.session_state.get("custom_groq_key")
+                or sistem_groq_anahtari_al()
             )
+            groq_client = Groq(api_key=aktif_api_key) if aktif_api_key else None
+
+            if not groq_client:
+                yanit_metni = hatayi_turkcelestir(None)
+                kaynaklar = []
+            else:
+                yanit_metni, kaynaklar = kuantum_yaniti_uret(
+                    client=groq_client,
+                    sohbet=aktif_sohbet,
+                    kullanıcı_sorusu=soru_metni,
+                    secilen_mod=mod,
+                    secilen_tarz=tarz,
+                    sablon_adi=st.session_state.secili_sablon,
+                    gorsel_payload=aktif_gorsel,
+                    ruh_hali_adi=aktif_ruh_hali
+                )
 
             aktif_sohbet["messages"].append({
                 "id": str(uuid.uuid4())[:8],
                 "role": "assistant",
-                "content": cevap,
+                "content": yanit_metni,
                 "image_b64": None,
                 "image_mime": None,
                 "image_caption": None,
                 "feedback": None,
                 "bookmarked": False,
-                "sources": bulunan_kaynaklar,
+                "sources": kaynaklar,
                 "legal_reported": False
             })
+            aktif_sohbet["updated_at"] = datetime.datetime.now(TR_TZ).strftime("%d.%m %H:%M")
+            st.session_state.pending_image_payload = None
             verileri_kaydet()
             st.rerun()
