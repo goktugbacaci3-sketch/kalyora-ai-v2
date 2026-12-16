@@ -238,6 +238,16 @@ PARA_BIRIMI_SEMBOL = {
 }
 
 
+def sistem_groq_anahtari_al() -> str:
+    try:
+        secret_key = str(st.secrets.get("GROQ_API_KEY", "") or "").strip()
+        if secret_key:
+            return secret_key
+    except Exception:
+        pass
+    return os.getenv("GROQ_API_KEY", "").strip()
+
+
 def plan_fiyat_metni(plan_id: str, para_birimi: str = "TRY") -> str:
     plan_fiyat_haritasi = {
         "plus": "49,99",
@@ -1499,17 +1509,55 @@ st.markdown(f"""
     #MainMenu {{visibility: hidden !important;}}
     footer {{visibility: hidden !important;}}
 
+    html, body, [data-testid="stAppViewContainer"], .main {{
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+    }}
+
     .main .block-container {{
         padding-top: 0.9rem !important;
         padding-bottom: 2.5rem !important;
         max-width: 50rem !important;
+        width: 100% !important;
         margin-left: auto !important;
         margin-right: auto !important;
+        box-sizing: border-box !important;
+    }}
+
+    @media (max-width: 640px) {{
+        .main .block-container {{
+            padding-left: 0.65rem !important;
+            padding-right: 0.65rem !important;
+        }}
+        div[data-testid="stHorizontalBlock"] {{
+            flex-wrap: wrap !important;
+        }}
+        .kuantum-action-bar [data-testid="stHorizontalBlock"] {{
+            flex-wrap: nowrap !important;
+            gap: 0.2rem !important;
+        }}
+        .kuantum-action-bar .stButton > button {{
+            min-width: 1.9rem !important;
+            width: 1.9rem !important;
+            min-height: 1.9rem !important;
+            height: 1.9rem !important;
+            font-size: 0.9rem !important;
+            padding: 0.15rem !important;
+        }}
+        .kuantum-action-bar div[data-testid="stPopover"],
+        .kuantum-action-bar div[data-testid="stPopover"] > button {{
+            width: 2.3rem !important;
+            min-width: 2.3rem !important;
+            min-height: 1.9rem !important;
+            height: 1.9rem !important;
+        }}
     }}
 
     div[data-testid="stChatMessage"] img {{
         border-radius: 14px !important;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+        max-width: 100% !important;
     }}
 
     div[data-testid="stPopover"] button svg,
@@ -1611,7 +1659,8 @@ st.markdown(f"""
 
     section[data-testid="stSidebar"] {{
         width: 22rem !important;
-        min-width: 20rem !important;
+        max-width: 85vw !important;
+        min-width: 0 !important;
     }}
     section[data-testid="stSidebar"] .block-container {{
         padding-top: 0.9rem !important;
@@ -1658,7 +1707,6 @@ st.markdown(f"""
         font-size: 0.94rem !important;
         font-weight: 700 !important;
     }}
-
     .kuantum-account-panel-header {{
         display: flex;
         align-items: center;
@@ -2218,12 +2266,7 @@ with st.sidebar:
         )
         st.session_state.speak_rate = float(hiz_secenek)
 
-        sistem_api_key = ""
-        try:
-            sistem_api_key = st.secrets.get("GROQ_API_KEY", "")
-        except Exception:
-            sistem_api_key = ""
-
+        sistem_api_key = sistem_groq_anahtari_al()
         if sistem_api_key:
             api_key = sistem_api_key
             st.success("✅ Sistem API Bağlantısı Aktif")
