@@ -31,8 +31,7 @@ st.set_page_config(
 VERI_DOSYASI = "kalyora_sohbetler.json"
 GERI_BILDIRIM_DOSYASI = "geri_bildirimler.json"
 
-# --- E-POSTA AYARLARI (Kendi bilgilerinle doldur) ---
-FORMSPREE_URL = ""  # Örn: "https://formspree.io/f/xxxxxx"
+FORMSPREE_URL = ""
 GMAIL_GONDEREN = ""
 GMAIL_UYGULAMA_SIFRESI = ""
 GMAIL_ALICI = ""
@@ -53,10 +52,10 @@ HIZLI_KOMUTLAR = [
 ]
 
 KOTA_LIMITLERI = {
-    None: 60,       # Ücretsiz: günlük 60 mesaj
-    "plus": 100,    # Plus: günlük 100 mesaj
-    "pro": 300,     # Pro: günlük 300 mesaj
-    "ultra": None   # Ultra: sınırsız
+    None: 60,
+    "plus": 100,
+    "pro": 300,
+    "ultra": None
 }
 
 PLAN_DERECESİ = {
@@ -257,46 +256,6 @@ def plan_fiyat_metni(plan_id: str, para_birimi: str = "TRY") -> str:
     sembol = PARA_BIRIMI_SEMBOL.get(para_birimi, "₺")
     tutar = plan_fiyat_haritasi.get(plan_id, "0,00")
     return f"{sembol}{tutar}"
-
-
-def stripe_odeme_oturumu_olustur(plan_id: str, para_birimi: str = "TRY"):
-    gizli_anahtar = None
-    try:
-        gizli_anahtar = st.secrets.get("STRIPE_SECRET_KEY")
-    except Exception:
-        gizli_anahtar = None
-    if not gizli_anahtar:
-        gizli_anahtar = os.getenv("STRIPE_SECRET_KEY")
-
-    if not gizli_anahtar:
-        return None, "STRIPE_SECRET_KEY tanımlı değil; test/önizleme modunda devam ediliyor."
-
-    tutar_haritasi = {
-        "plus": 4999,
-        "pro": 14999,
-        "ultra": 34999,
-    }
-    birim_fiyat = tutar_haritasi.get(plan_id.lower(), 4999)
-
-    try:
-        import stripe
-        stripe.api_key = gizli_anahtar
-        oturum = stripe.checkout.Session.create(
-            mode="payment",
-            line_items=[{
-                "price_data": {
-                    "currency": para_birimi.lower(),
-                    "product_data": {"name": f"Kalyora.ai {plan_id.capitalize()} (Aylık)"},
-                    "unit_amount": birim_fiyat,
-                },
-                "quantity": 1,
-            }],
-            success_url=f"http://localhost:8501/?stripe_status=success&plan={plan_id.lower()}",
-            cancel_url="http://localhost:8501/?stripe_status=cancel",
-        )
-        return oturum.url, None
-    except Exception as exc:
-        return None, f"Stripe oturumu açılamadı: {exc}"
 
 
 def geri_bildirim_json_kaydet(kayit: dict) -> bool:
@@ -1532,6 +1491,11 @@ st.markdown(f"""
         }}
         div[data-testid="stHorizontalBlock"] {{
             flex-wrap: wrap !important;
+        }}
+        div[data-testid="stPopoverBody"] {{
+            max-width: 90vw !important;
+            max-height: 75vh !important;
+            overflow-y: auto !important;
         }}
         .kuantum-action-bar [data-testid="stHorizontalBlock"] {{
             flex-wrap: nowrap !important;
