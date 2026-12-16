@@ -1911,7 +1911,7 @@ st.markdown(
     </style>
     """,
     unsafe_allow_html=True,
-)
+ )
 
 if mola_suresi_doldu_mu() and not st.session_state.get("mola_uyari_acik"):
     st.session_state.mola_uyari_acik = True
