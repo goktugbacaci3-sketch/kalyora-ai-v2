@@ -1482,24 +1482,22 @@ st.markdown(f"""
         width: 100% !important;
         margin-left: auto !important;
         margin-right: auto !important;
-        overflow-x: hidden !important;
         box-sizing: border-box !important;
     }}
 
     @media (max-width: 640px) {{
         html, body, [data-testid="stAppViewContainer"], .main, section[data-testid="stMain"] {{
             max-width: 100vw !important;
-            width: 100vw !important;
-            overflow-x: hidden !important;
+            width: 100% !important;
+            overflow-x: clip !important;
         }}
         .main .block-container {{
-            padding-left: 0.5rem !important;
-            padding-right: 0.5rem !important;
-            padding-top: 0.45rem !important;
-            padding-bottom: 1.5rem !important;
+            padding-left: 0.55rem !important;
+            padding-right: 0.55rem !important;
+            padding-top: 0.5rem !important;
+            padding-bottom: 1.6rem !important;
             max-width: 100% !important;
             width: 100% !important;
-            overflow-x: hidden !important;
         }}
         h1 {{
             font-size: 1.85rem !important;
@@ -1511,68 +1509,78 @@ st.markdown(f"""
         div[data-testid="stPopover"] > button,
         .stSelectbox > div > div,
         .stTextInput > div > div > input {{
-            min-height: 2.1rem !important;
-            height: 2.1rem !important;
+            min-height: 2.25rem !important;
             min-width: 0 !important;
             max-width: 100% !important;
-            font-size: 0.78rem !important;
-            padding: 0.15rem 0.28rem !important;
+            font-size: 0.84rem !important;
+            padding: 0.25rem 0.45rem !important;
             box-sizing: border-box !important;
         }}
         div[data-testid="stHorizontalBlock"] {{
-            flex-wrap: nowrap !important;
-            gap: 0.2rem !important;
+            flex-wrap: wrap !important;
+            gap: 0.35rem !important;
             width: 100% !important;
             max-width: 100% !important;
-            overflow: hidden !important;
         }}
         div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
             min-width: 0 !important;
+            flex: 1 1 100% !important;
+            width: 100% !important;
+        }}
+        div.st-key-kuantum_tek_kutu [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1),
+        div.st-key-kuantum_tek_kutu div[data-testid="stForm"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
+            flex: 1 1 78% !important;
+            width: 78% !important;
+        }}
+        div.st-key-kuantum_tek_kutu [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2),
+        div.st-key-kuantum_tek_kutu div[data-testid="stForm"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
+            flex: 0 0 3.1rem !important;
+            width: 3.1rem !important;
+        }}
+        div.st-key-kuantum_arti_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
+            flex: 0 0 7.5rem !important;
+            width: 7.5rem !important;
+        }}
+        div.st-key-kuantum_arti_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
             flex: 1 1 0 !important;
-            overflow: hidden !important;
+        }}
+        .kuantum-action-bar [data-testid="stHorizontalBlock"] {{
+            flex-wrap: wrap !important;
+            gap: 0.25rem !important;
+        }}
+        .kuantum-action-bar [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+            flex: 0 0 2.35rem !important;
+            width: 2.35rem !important;
+        }}
+        .kuantum-action-bar [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(9) {{
+            flex: 0 0 3.1rem !important;
+            width: 3.1rem !important;
+        }}
+        .kuantum-action-bar [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(10) {{
+            display: none !important;
         }}
         div[data-testid="stPopoverBody"] {{
             max-width: 90vw !important;
             max-height: 75vh !important;
             overflow-y: auto !important;
         }}
-        .kuantum-action-bar [data-testid="stHorizontalBlock"] {{
-            flex-wrap: nowrap !important;
-            gap: 0.15rem !important;
-        }}
-        .kuantum-action-bar .stButton > button {{
-            min-width: 0 !important;
-            width: 100% !important;
-            min-height: 1.85rem !important;
-            height: 1.85rem !important;
-            font-size: 0.85rem !important;
-            padding: 0.1rem !important;
-        }}
-        .kuantum-action-bar div[data-testid="stPopover"],
-        .kuantum-action-bar div[data-testid="stPopover"] > button {{
-            width: 100% !important;
-            min-width: 0 !important;
-            min-height: 1.85rem !important;
-            height: 1.85rem !important;
-        }}
         div.st-key-kuantum_tek_kutu div[data-testid="stForm"] {{
             padding: 0.35rem 0.4rem !important;
             max-width: 100% !important;
-            overflow: hidden !important;
         }}
         div.st-key-kuantum_tek_kutu .stTextInput > div > div > input {{
-            min-height: 2.2rem !important;
-            height: 2.2rem !important;
-            font-size: 0.84rem !important;
+            min-height: 2.3rem !important;
+            height: 2.3rem !important;
+            font-size: 0.88rem !important;
         }}
         div.st-key-kuantum_tek_kutu .stButton > button,
         div.st-key-kuantum_tek_kutu .stFormSubmitButton > button,
         div.st-key-kuantum_arti_satiri .stButton > button,
         div.st-key-kuantum_arti_satiri div[data-testid="stPopover"] > button {{
-            min-height: 2.2rem !important;
-            height: 2.2rem !important;
-            padding: 0 0.25rem !important;
-            font-size: 0.78rem !important;
+            min-height: 2.3rem !important;
+            height: 2.3rem !important;
+            padding: 0 0.35rem !important;
+            font-size: 0.82rem !important;
         }}
     }}
 
