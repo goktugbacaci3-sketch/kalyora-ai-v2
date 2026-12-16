@@ -1468,8 +1468,9 @@ st.markdown(f"""
     #MainMenu {{visibility: hidden !important;}}
     footer {{visibility: hidden !important;}}
 
-    html, body, [data-testid="stAppViewContainer"], .main {{
+    html, body, [data-testid="stAppViewContainer"], .main, section[data-testid="stMain"] {{
         max-width: 100vw !important;
+        width: 100% !important;
         overflow-x: hidden !important;
         box-sizing: border-box !important;
     }}
@@ -1481,36 +1482,54 @@ st.markdown(f"""
         width: 100% !important;
         margin-left: auto !important;
         margin-right: auto !important;
+        overflow-x: hidden !important;
         box-sizing: border-box !important;
     }}
 
     @media (max-width: 640px) {{
+        html, body, [data-testid="stAppViewContainer"], .main, section[data-testid="stMain"] {{
+            max-width: 100vw !important;
+            width: 100vw !important;
+            overflow-x: hidden !important;
+        }}
         .main .block-container {{
-            padding-left: 0.6rem !important;
-            padding-right: 0.6rem !important;
+            padding-left: 0.5rem !important;
+            padding-right: 0.5rem !important;
             padding-top: 0.45rem !important;
             padding-bottom: 1.5rem !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            overflow-x: hidden !important;
         }}
         h1 {{
-            font-size: 2rem !important;
+            font-size: 1.85rem !important;
+            max-width: 100% !important;
+            word-wrap: break-word !important;
         }}
         .stButton > button,
         .stFormSubmitButton > button,
         div[data-testid="stPopover"] > button,
         .stSelectbox > div > div,
         .stTextInput > div > div > input {{
-            min-height: 2.15rem !important;
-            height: 2.15rem !important;
-            font-size: 0.82rem !important;
-            padding: 0.15rem 0.35rem !important;
+            min-height: 2.1rem !important;
+            height: 2.1rem !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            font-size: 0.78rem !important;
+            padding: 0.15rem 0.28rem !important;
+            box-sizing: border-box !important;
         }}
         div[data-testid="stHorizontalBlock"] {{
             flex-wrap: nowrap !important;
-            gap: 0.25rem !important;
+            gap: 0.2rem !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow: hidden !important;
         }}
         div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
             min-width: 0 !important;
-            flex: 1 1 auto !important;
+            flex: 1 1 0 !important;
+            overflow: hidden !important;
         }}
         div[data-testid="stPopoverBody"] {{
             max-width: 90vw !important;
@@ -1519,22 +1538,41 @@ st.markdown(f"""
         }}
         .kuantum-action-bar [data-testid="stHorizontalBlock"] {{
             flex-wrap: nowrap !important;
-            gap: 0.2rem !important;
+            gap: 0.15rem !important;
         }}
         .kuantum-action-bar .stButton > button {{
-            min-width: 1.9rem !important;
-            width: 1.9rem !important;
-            min-height: 1.9rem !important;
-            height: 1.9rem !important;
-            font-size: 0.9rem !important;
-            padding: 0.15rem !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            min-height: 1.85rem !important;
+            height: 1.85rem !important;
+            font-size: 0.85rem !important;
+            padding: 0.1rem !important;
         }}
         .kuantum-action-bar div[data-testid="stPopover"],
         .kuantum-action-bar div[data-testid="stPopover"] > button {{
-            width: 2.3rem !important;
-            min-width: 2.3rem !important;
-            min-height: 1.9rem !important;
-            height: 1.9rem !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 1.85rem !important;
+            height: 1.85rem !important;
+        }}
+        div.st-key-kuantum_tek_kutu div[data-testid="stForm"] {{
+            padding: 0.35rem 0.4rem !important;
+            max-width: 100% !important;
+            overflow: hidden !important;
+        }}
+        div.st-key-kuantum_tek_kutu .stTextInput > div > div > input {{
+            min-height: 2.2rem !important;
+            height: 2.2rem !important;
+            font-size: 0.84rem !important;
+        }}
+        div.st-key-kuantum_tek_kutu .stButton > button,
+        div.st-key-kuantum_tek_kutu .stFormSubmitButton > button,
+        div.st-key-kuantum_arti_satiri .stButton > button,
+        div.st-key-kuantum_arti_satiri div[data-testid="stPopover"] > button {{
+            min-height: 2.2rem !important;
+            height: 2.2rem !important;
+            padding: 0 0.25rem !important;
+            font-size: 0.78rem !important;
         }}
     }}
 
