@@ -1476,8 +1476,8 @@ st.markdown(f"""
     }}
 
     .main .block-container {{
-        padding-top: 0.9rem !important;
-        padding-bottom: 2.5rem !important;
+        padding-top: 0.75rem !important;
+        padding-bottom: 2rem !important;
         max-width: 50rem !important;
         width: 100% !important;
         margin-left: auto !important;
@@ -1488,24 +1488,25 @@ st.markdown(f"""
     @media (max-width: 640px) {{
         html, body, [data-testid="stAppViewContainer"], .main, section[data-testid="stMain"] {{
             max-width: 100vw !important;
-            width: 100% !important;
+            width: 100vw !important;
             overflow-x: hidden !important;
+            position: relative !important;
         }}
         .main .block-container {{
-            padding-left: 0.55rem !important;
-            padding-right: 0.55rem !important;
-            padding-top: 0.45rem !important;
-            padding-bottom: 1.2rem !important;
+            padding-left: 0.5rem !important;
+            padding-right: 0.5rem !important;
+            padding-top: 0.35rem !important;
+            padding-bottom: 1rem !important;
             max-width: 100% !important;
             width: 100% !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
+            margin: 0 auto !important;
+            overflow-x: hidden !important;
         }}
         .main [data-testid="stHorizontalBlock"] {{
             display: flex !important;
             flex-wrap: nowrap !important;
             align-items: center !important;
-            gap: 0.3rem !important;
+            gap: 0.25rem !important;
             width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
@@ -1514,11 +1515,13 @@ st.markdown(f"""
         .main [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
             min-width: 0 !important;
             max-width: 100% !important;
-            flex: 1 1 auto !important;
+            flex: 1 1 0 !important;
             width: auto !important;
         }}
         h1 {{
-            font-size: 1.85rem !important;
+            font-size: 1.75rem !important;
+            margin-top: 0.15rem !important;
+            margin-bottom: 0.15rem !important;
             max-width: 100% !important;
             word-wrap: break-word !important;
         }}
@@ -1527,26 +1530,31 @@ st.markdown(f"""
         div[data-testid="stPopover"] > button,
         .stSelectbox > div > div,
         .stTextInput > div > div > input {{
-            min-height: 2.25rem !important;
+            min-height: 2.2rem !important;
             min-width: 0 !important;
             max-width: 100% !important;
-            font-size: 0.84rem !important;
-            padding: 0.25rem 0.45rem !important;
+            font-size: 0.82rem !important;
+            padding: 0.2rem 0.4rem !important;
             box-sizing: border-box !important;
         }}
     }}
 
     @media (max-width: 640px) and (hover: none), (max-width: 640px) and (pointer: coarse) {{
-        section[data-testid="stSidebar"] {{
-            max-width: 82vw !important;
-            width: 82vw !important;
+        section[data-testid="stSidebar"],
+        section[data-testid="stSidebar"] > div {{
+            max-width: 86vw !important;
+            width: 86vw !important;
+            min-width: 0 !important;
             overflow-x: hidden !important;
+            box-sizing: border-box !important;
         }}
         section[data-testid="stSidebar"] .block-container {{
-            padding-left: 0.6rem !important;
-            padding-right: 0.6rem !important;
+            padding-left: 0.5rem !important;
+            padding-right: 0.5rem !important;
             max-width: 100% !important;
+            width: 100% !important;
             overflow-x: hidden !important;
+            box-sizing: border-box !important;
         }}
         section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
@@ -1556,6 +1564,7 @@ st.markdown(f"""
             width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
+            overflow: visible !important;
         }}
         section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
             flex: 1 1 auto !important;
@@ -1564,16 +1573,28 @@ st.markdown(f"""
             overflow: hidden !important;
         }}
         section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
-            flex: 0 0 2.2rem !important;
-            width: 2.2rem !important;
-            min-width: 2.2rem !important;
-            max-width: 2.2rem !important;
+            flex: 0 0 2.3rem !important;
+            width: 2.3rem !important;
+            min-width: 2.3rem !important;
+            max-width: 2.3rem !important;
+            overflow: visible !important;
         }}
         section[data-testid="stSidebar"] .stButton > button {{
             max-width: 100% !important;
             min-width: 0 !important;
             overflow: hidden !important;
             text-overflow: ellipsis !important;
+        }}
+        section[data-testid="stSidebar"] div[data-testid="stPopover"] > button {{
+            width: 2.3rem !important;
+            min-width: 2.3rem !important;
+            max-width: 2.3rem !important;
+            min-height: 2.25rem !important;
+            height: 2.25rem !important;
+            padding: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
         }}
 
         section[data-testid="stSidebar"] .stSelectbox,
@@ -2197,7 +2218,7 @@ with st.sidebar:
         okunmadi_mi = bool(sohbet.get("unread"))
         sohbet_etiketleri = sohbet.get("tags") or []
 
-        col_baslik, col_menu = st.columns([8.8, 1.2], gap="small")
+        col_baslik, col_menu = st.columns([8.5, 1.5], gap="small")
 
         with col_baslik:
             on_ek = ("📌 " if sabitli_mi else "") + ("• " if okunmadi_mi else "")
@@ -2894,8 +2915,7 @@ if st.session_state.pro_modal_acik:
 
 
 if not api_key:
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("<h1 style='text-align: center; font-size: 3.2rem;'>⚡ Kalyora.ai</h1>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align: center; font-size: 2.8rem;'>⚡ Kalyora.ai</h1>", unsafe_allow_html=True)
     st.markdown("<h4 style='text-align: center;'>KalyoraAI | Akıllı Asistan Platformu</h4>", unsafe_allow_html=True)
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
