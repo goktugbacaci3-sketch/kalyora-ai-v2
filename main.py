@@ -1234,7 +1234,7 @@ def kuantum_yaniti_uret(
 
     sistem_talimati = (
         f"Senin adın Kalyora.ai ve KalyoraAI tarafından geliştirilen bir yapay zeka asistanısın. "
-        f"{mod_talimati} {tarz_bilgisi['style_note']}{ruh_hali_satiri}{sablon_talimati}{uzun_oturum_satiri}{ultra_guc_satiri} "
+        f"{mod_talimati} {tarz_bilgisi['style_note']}{ruh_hali_satiri}{sablon_satiri}{uzun_oturum_satiri}{ultra_guc_satiri} "
         f"KESİN TARİH VE SAAT BİLGİSİ: Bugün {tarih_saat}. Tarih veya gün sorulduğunda bu değeri esas al, kendi tahmin ettiğin tarihi verme. "
         f"KESİN KURALLAR: "
         f"1. Güncel web sonuçları verilmişse doğrudan onlara dayanarak net ve doğru cevap ver. "
@@ -1516,37 +1516,12 @@ st.markdown(f"""
             padding: 0.25rem 0.45rem !important;
             box-sizing: border-box !important;
         }}
-
-        /* Masaüstünde "Yeni Sohbet" yanındaki mobil ⋮ sütununu gizle */
-        div.st-key-kuantum_yeni_sohbet_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
-            display: none !important;
-        }}
     }}
 
     @media (max-width: 640px) and (hover: none), (max-width: 640px) and (pointer: coarse) {{
-        /* Sadece telefonda "Yeni Sohbet" ve yanındaki ⋮ butonu yan yana gelsin */
-        div.st-key-kuantum_yeni_sohbet_satiri [data-testid="stHorizontalBlock"] {{
+        /* Sol menüdeki sohbet satırlarında başlık ve ⋮ butonu yan yana düzenli dursun */
+        section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
-            flex-wrap: nowrap !important;
-            align-items: center !important;
-            gap: 0.35rem !important;
-            width: 100% !important;
-        }}
-        div.st-key-kuantum_yeni_sohbet_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
-            display: block !important;
-            flex: 1 1 auto !important;
-            min-width: 0 !important;
-            width: auto !important;
-        }}
-        div.st-key-kuantum_yeni_sohbet_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
-            display: flex !important;
-            flex: 0 0 2.5rem !important;
-            width: 2.5rem !important;
-            min-width: 2.5rem !important;
-        }}
-
-        /* Sol menüdeki sohbet başlığı ve ⋮ butonu yan yana kalsın */
-        section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:not([class*="kuantum_yeni_sohbet_satiri"]) {{
             flex-wrap: nowrap !important;
             align-items: center !important;
             gap: 0.3rem !important;
@@ -1555,11 +1530,13 @@ st.markdown(f"""
         section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
             flex: 1 1 auto !important;
             min-width: 0 !important;
+            width: auto !important;
         }}
         section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
-            flex: 0 0 2.4rem !important;
-            width: 2.4rem !important;
-            min-width: 2.4rem !important;
+            flex: 0 0 2.5rem !important;
+            width: 2.5rem !important;
+            min-width: 2.5rem !important;
+            max-width: 2.5rem !important;
         }}
 
         /* Mobilde "Tümü" seçicisine tek dokunuşta açılma kolaylığı */
@@ -1570,7 +1547,7 @@ st.markdown(f"""
             touch-action: manipulation !important;
         }}
 
-        /* Ana ekranda ikon buton satırları yan yana düzenli dursun */
+        /* Ana ekranda çok sütunlu satırlar alt alta insin */
         .main [data-testid="stHorizontalBlock"] {{
             flex-wrap: wrap !important;
             gap: 0.35rem !important;
@@ -1579,10 +1556,42 @@ st.markdown(f"""
         }}
         .main [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
             min-width: 0 !important;
-            flex: 1 1 46% !important;
+            flex: 1 1 100% !important;
+            width: 100% !important;
         }}
-        .main [data-testid="stHorizontalBlock"]:has(> div[data-testid="column"]:nth-child(4)) > div[data-testid="column"] {{
-            flex: 1 1 22% !important;
+
+        /* Ana ekrandaki araç çubuğu (4-6 sütunlu satır) alt alta uzamasın, yan yana kalsın */
+        div.st-key-kuantum_arac_satiri [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 0.25rem !important;
+            width: 100% !important;
+        }}
+        div.st-key-kuantum_arac_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            width: auto !important;
+        }}
+        div.st-key-kuantum_arac_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
+            flex: 1.8 1 0 !important;
+        }}
+        div.st-key-kuantum_arac_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
+            flex: 1.5 1 0 !important;
+        }}
+        div.st-key-kuantum_arac_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+3) {{
+            flex: 0 0 2.5rem !important;
+            width: 2.5rem !important;
+            min-width: 2.5rem !important;
+        }}
+        div.st-key-kuantum_arac_satiri .stButton > button,
+        div.st-key-kuantum_arac_satiri div[data-testid="stPopover"] > button,
+        div.st-key-kuantum_arac_satiri .stTextInput > div > div > input,
+        div.st-key-kuantum_arac_satiri .stSelectbox > div > div {{
+            min-height: 2.15rem !important;
+            height: 2.15rem !important;
+            font-size: 0.78rem !important;
+            padding: 0.15rem 0.25rem !important;
         }}
 
         /* Metin kutusu + gönder + mikrofon satırı yan yana */
@@ -2093,26 +2102,7 @@ with st.sidebar:
     st.markdown("### ⚡ Kalyora.ai")
     bilgisayar_modu_aktif = True
 
-    yeni_sohbet_satiri = st.container(key="kuantum_yeni_sohbet_satiri")
-    with yeni_sohbet_satiri:
-        ys_col, ys_menu_col = st.columns([8.2, 1.8], gap="small")
-        with ys_col:
-            yeni_sohbet_basildi = st.button("✏️ Yeni sohbet", key="yeni_sohbet_btn", use_container_width=True)
-        with ys_menu_col:
-            with st.popover("⋮", help="Sohbet seçenekleri", use_container_width=True):
-                if st.button("📌 Sabitli sohbetler", key="mobile_ys_pinned_btn", use_container_width=True):
-                    st.session_state.etiket_filtre = "Tümü"
-                    st.rerun()
-                if st.button("👑 Planlar & Pro", key="mobile_ys_pro_btn", use_container_width=True):
-                    st.session_state.pro_modal_acik = True
-                    st.session_state.odeme_adimi = 0
-                    st.session_state.odeme_gecis_bekliyor = False
-                    st.rerun()
-                if st.button("⏱️ Kullanım sınırları", key="mobile_ys_limits_btn", use_container_width=True):
-                    st.session_state.ayarlar_kullanim_sinirlari_acik = not st.session_state.ayarlar_kullanim_sinirlari_acik
-                    st.rerun()
-
-    if yeni_sohbet_basildi:
+    if st.button("✏️ Yeni sohbet", key="yeni_sohbet_btn", use_container_width=True):
         yeni = yeni_sohbet_olustur("Yeni Sohbet")
         st.session_state.chats.insert(0, yeni)
         st.session_state.active_chat_id = yeni["id"]
@@ -3115,92 +3105,93 @@ else:
 
     favori_kayitlari = favori_yanitlari_topla(aktif_sohbet) if aktif_sohbet else []
 
-    arac_c1, arac_c2, arac_c3, arac_c4, arac_c5, arac_c6 = st.columns([2.5, 2.2, 1.4, 1.4, 1.2, 1.3], gap="small")
-    with arac_c1:
-        arama_girdisi = st.text_input(
-            "Sohbet içi arama",
-            value=st.session_state.sohbet_arama_metni,
-            placeholder="🔍 Sohbette kelime ara...",
-            label_visibility="collapsed",
-            key="sohbet_ici_arama_input"
-        )
-        st.session_state.sohbet_arama_metni = arama_girdisi
-    with arac_c2:
-        sablon_listesi = list(PROMPT_SABLONLARI.keys())
-        if plus_acik:
-            mevcut_sablon = st.session_state.secili_sablon if st.session_state.secili_sablon in sablon_listesi else "Standart (Şablon Yok)"
-            secilen_sablon = st.selectbox(
-                "Hazır Şablon",
-                sablon_listesi,
-                index=sablon_listesi.index(mevcut_sablon),
+    with st.container(key="kuantum_arac_satiri"):
+        arac_c1, arac_c2, arac_c3, arac_c4, arac_c5, arac_c6 = st.columns([2.5, 2.2, 1.4, 1.4, 1.2, 1.3], gap="small")
+        with arac_c1:
+            arama_girdisi = st.text_input(
+                "Sohbet içi arama",
+                value=st.session_state.sohbet_arama_metni,
+                placeholder="🔍 Sohbette kelime ara...",
                 label_visibility="collapsed",
-                key="aktif_sablon_secici_pro"
+                key="sohbet_ici_arama_input"
             )
-            st.session_state.secili_sablon = secilen_sablon
-        else:
-            st.session_state.secili_sablon = "Standart (Şablon Yok)"
-            if st.button("🔒 Şablon", key="locked_template_btn", help="Hazır Şablon Seçici (Plus+)", use_container_width=True):
-                ucretli_ozellik_uyarisi("Hazır Şablon Seçici", "Plus")
-                st.rerun()
-    with arac_c3:
-        fav_etiket = f"🔖 ({len(favori_kayitlari)})" if pro_acik else "🔒🔖"
-        fav_yardim = f"Mesaj Yer İmleri / Favoriler ({len(favori_kayitlari)}) — Pro+" if pro_acik else "Mesaj Yer İmleri (Favoriler) — Kalyora Pro planına özel (Kilitli)"
-        if st.button(fav_etiket, key="toggle_bookmarks_btn", help=fav_yardim, use_container_width=True):
-            if pro_acik:
-                st.session_state.favoriler_panel_acik = not st.session_state.favoriler_panel_acik
-            else:
-                ucretli_ozellik_uyarisi("Mesaj Yer İmi (Favoriler)", "Pro")
-            st.rerun()
-    with arac_c4:
-        bulmaca_etiket = "🧩" if plus_acik else "🔒🧩"
-        bulmaca_yardim = "Günlük Mini Bulmaca / Bilmece (Plus+)" if plus_acik else "Günlük Mini Bulmaca / Bilmece — Plus planına özel (Kilitli)"
-        if st.button(bulmaca_etiket, key="toggle_puzzle_btn", help=bulmaca_yardim, use_container_width=True):
+            st.session_state.sohbet_arama_metni = arama_girdisi
+        with arac_c2:
+            sablon_listesi = list(PROMPT_SABLONLARI.keys())
             if plus_acik:
-                st.session_state.bulmaca_panel_acik = not st.session_state.bulmaca_panel_acik
-                st.session_state.bulmaca_sonuc = None
-                st.session_state.bulmaca_ipucu_acik = False
+                mevcut_sablon = st.session_state.secili_sablon if st.session_state.secili_sablon in sablon_listesi else "Standart (Şablon Yok)"
+                secilen_sablon = st.selectbox(
+                    "Hazır Şablon",
+                    sablon_listesi,
+                    index=sablon_listesi.index(mevcut_sablon),
+                    label_visibility="collapsed",
+                    key="aktif_sablon_secici_pro"
+                )
+                st.session_state.secili_sablon = secilen_sablon
             else:
-                ucretli_ozellik_uyarisi("Günlük Mini Bulmaca / Bilmece", "Plus")
-            st.rerun()
-    with arac_c5:
-        if st.button("📊", key="toggle_stats_btn", help="Sohbet İstatistikleri", use_container_width=True):
-            st.session_state.istatistik_panel_acik = not st.session_state.istatistik_panel_acik
-            st.rerun()
-    with arac_c6:
-        if pro_acik:
-            with st.popover("📤", help="Sohbeti Dışa Aktar (.md / .json / .txt)", use_container_width=True):
-                if aktif_sohbet is not None:
-                    st.caption("Sohbeti Dışa Aktar (Pro+)")
-                    st.download_button(
-                        "📝 Markdown (.md)",
-                        data=sohbeti_markdown_cevir(aktif_sohbet),
-                        file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.md",
-                        mime="text/markdown",
-                        key="main_dl_md",
-                        use_container_width=True
-                    )
-                    st.download_button(
-                        "📦 JSON (.json)",
-                        data=sohbeti_json_cevir(aktif_sohbet),
-                        file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.json",
-                        mime="application/json",
-                        key="main_dl_json",
-                        use_container_width=True
-                    )
-                    st.download_button(
-                        "📄 Metin (.txt)",
-                        data=sohbeti_metne_cevir(aktif_sohbet),
-                        file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.txt",
-                        mime="text/plain",
-                        key="main_dl_txt",
-                        use_container_width=True
-                    )
+                st.session_state.secili_sablon = "Standart (Şablon Yok)"
+                if st.button("🔒 Şablon", key="locked_template_btn", help="Hazır Şablon Seçici (Plus+)", use_container_width=True):
+                    ucretli_ozellik_uyarisi("Hazır Şablon Seçici", "Plus")
+                    st.rerun()
+        with arac_c3:
+            fav_etiket = f"🔖 ({len(favori_kayitlari)})" if pro_acik else "🔒🔖"
+            fav_yardim = f"Mesaj Yer İmleri / Favoriler ({len(favori_kayitlari)}) — Pro+" if pro_acik else "Mesaj Yer İmleri (Favoriler) — Kalyora Pro planına özel (Kilitli)"
+            if st.button(fav_etiket, key="toggle_bookmarks_btn", help=fav_yardim, use_container_width=True):
+                if pro_acik:
+                    st.session_state.favoriler_panel_acik = not st.session_state.favoriler_panel_acik
                 else:
-                    st.caption("Dışa aktarmak için sol menüden bir sohbet seç.")
-        else:
-            if st.button("🔒📤", key="locked_export_btn", help="Sohbeti Dışa Aktar (Pro+ — Kilitli)", use_container_width=True):
-                ucretli_ozellik_uyarisi("Sohbeti Dışa Aktar (.md / .json / .txt)", "Pro")
+                    ucretli_ozellik_uyarisi("Mesaj Yer İmi (Favoriler)", "Pro")
                 st.rerun()
+        with arac_c4:
+            bulmaca_etiket = "🧩" if plus_acik else "🔒🧩"
+            bulmaca_yardim = "Günlük Mini Bulmaca / Bilmece (Plus+)" if plus_acik else "Günlük Mini Bulmaca / Bilmece — Plus planına özel (Kilitli)"
+            if st.button(bulmaca_etiket, key="toggle_puzzle_btn", help=bulmaca_yardim, use_container_width=True):
+                if plus_acik:
+                    st.session_state.bulmaca_panel_acik = not st.session_state.bulmaca_panel_acik
+                    st.session_state.bulmaca_sonuc = None
+                    st.session_state.bulmaca_ipucu_acik = False
+                else:
+                    ucretli_ozellik_uyarisi("Günlük Mini Bulmaca / Bilmece", "Plus")
+                st.rerun()
+        with arac_c5:
+            if st.button("📊", key="toggle_stats_btn", help="Sohbet İstatistikleri", use_container_width=True):
+                st.session_state.istatistik_panel_acik = not st.session_state.istatistik_panel_acik
+                st.rerun()
+        with arac_c6:
+            if pro_acik:
+                with st.popover("📤", help="Sohbeti Dışa Aktar (.md / .json / .txt)", use_container_width=True):
+                    if aktif_sohbet is not None:
+                        st.caption("Sohbeti Dışa Aktar (Pro+)")
+                        st.download_button(
+                            "📝 Markdown (.md)",
+                            data=sohbeti_markdown_cevir(aktif_sohbet),
+                            file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.md",
+                            mime="text/markdown",
+                            key="main_dl_md",
+                            use_container_width=True
+                        )
+                        st.download_button(
+                            "📦 JSON (.json)",
+                            data=sohbeti_json_cevir(aktif_sohbet),
+                            file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.json",
+                            mime="application/json",
+                            key="main_dl_json",
+                            use_container_width=True
+                        )
+                        st.download_button(
+                            "📄 Metin (.txt)",
+                            data=sohbeti_metne_cevir(aktif_sohbet),
+                            file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.txt",
+                            mime="text/plain",
+                            key="main_dl_txt",
+                            use_container_width=True
+                        )
+                    else:
+                        st.caption("Dışa aktarmak için sol menüden bir sohbet seç.")
+            else:
+                if st.button("🔒📤", key="locked_export_btn", help="Sohbeti Dışa Aktar (Pro+ — Kilitli)", use_container_width=True):
+                    ucretli_ozellik_uyarisi("Sohbeti Dışa Aktar (.md / .json / .txt)", "Pro")
+                    st.rerun()
 
     if st.session_state.favoriler_panel_acik and pro_acik:
         with st.container(border=True):
