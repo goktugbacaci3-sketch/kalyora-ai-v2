@@ -1516,16 +1516,79 @@ st.markdown(f"""
             padding: 0.25rem 0.45rem !important;
             box-sizing: border-box !important;
         }}
-        div[data-testid="stHorizontalBlock"] {{
+
+        /* Masaüstünde "Yeni Sohbet" yanındaki mobil ⋮ sütununu gizle */
+        div.st-key-kuantum_yeni_sohbet_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
+            display: none !important;
+        }}
+    }}
+
+    @media (max-width: 640px) and (hover: none), (max-width: 640px) and (pointer: coarse) {{
+        /* Sadece telefonda "Yeni Sohbet" ve yanındaki ⋮ butonu yan yana gelsin */
+        div.st-key-kuantum_yeni_sohbet_satiri [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 0.35rem !important;
+            width: 100% !important;
+        }}
+        div.st-key-kuantum_yeni_sohbet_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
+            display: block !important;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            width: auto !important;
+        }}
+        div.st-key-kuantum_yeni_sohbet_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
+            display: flex !important;
+            flex: 0 0 2.5rem !important;
+            width: 2.5rem !important;
+            min-width: 2.5rem !important;
+        }}
+
+        /* Sol menüdeki sohbet başlığı ve ⋮ butonu yan yana kalsın */
+        section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"]:not([class*="kuantum_yeni_sohbet_satiri"]) {{
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 0.3rem !important;
+            width: 100% !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
+            flex: 0 0 2.4rem !important;
+            width: 2.4rem !important;
+            min-width: 2.4rem !important;
+        }}
+
+        /* Mobilde "Tümü" seçicisine tek dokunuşta açılma kolaylığı */
+        section[data-testid="stSidebar"] .stSelectbox,
+        section[data-testid="stSidebar"] .stSelectbox > div,
+        section[data-testid="stSidebar"] .stSelectbox > div > div {{
+            min-height: 2.55rem !important;
+            touch-action: manipulation !important;
+        }}
+
+        /* Ana ekranda ikon buton satırları yan yana düzenli dursun */
+        .main [data-testid="stHorizontalBlock"] {{
             flex-wrap: wrap !important;
             gap: 0.35rem !important;
             width: 100% !important;
             max-width: 100% !important;
         }}
-        div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+        .main [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
             min-width: 0 !important;
-            flex: 1 1 100% !important;
-            width: 100% !important;
+            flex: 1 1 46% !important;
+        }}
+        .main [data-testid="stHorizontalBlock"]:has(> div[data-testid="column"]:nth-child(4)) > div[data-testid="column"] {{
+            flex: 1 1 22% !important;
+        }}
+
+        /* Metin kutusu + gönder + mikrofon satırı yan yana */
+        div.st-key-kuantum_tek_kutu [data-testid="stHorizontalBlock"],
+        div.st-key-kuantum_tek_kutu div[data-testid="stForm"] [data-testid="stHorizontalBlock"] {{
+            flex-wrap: nowrap !important;
         }}
         div.st-key-kuantum_tek_kutu [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1),
         div.st-key-kuantum_tek_kutu div[data-testid="stForm"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
@@ -1537,13 +1600,20 @@ st.markdown(f"""
             flex: 0 0 3.1rem !important;
             width: 3.1rem !important;
         }}
+
+        /* + Araçlar satırı yan yana */
+        div.st-key-kuantum_arti_satiri [data-testid="stHorizontalBlock"] {{
+            flex-wrap: nowrap !important;
+        }}
         div.st-key-kuantum_arti_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
             flex: 0 0 7.5rem !important;
             width: 7.5rem !important;
         }}
         div.st-key-kuantum_arti_satiri [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
             flex: 1 1 0 !important;
+            width: auto !important;
         }}
+
         .kuantum-action-bar [data-testid="stHorizontalBlock"] {{
             flex-wrap: wrap !important;
             gap: 0.25rem !important;
@@ -2023,7 +2093,26 @@ with st.sidebar:
     st.markdown("### ⚡ Kalyora.ai")
     bilgisayar_modu_aktif = True
 
-    if st.button("✏️ Yeni sohbet", key="yeni_sohbet_btn", use_container_width=True):
+    yeni_sohbet_satiri = st.container(key="kuantum_yeni_sohbet_satiri")
+    with yeni_sohbet_satiri:
+        ys_col, ys_menu_col = st.columns([8.2, 1.8], gap="small")
+        with ys_col:
+            yeni_sohbet_basildi = st.button("✏️ Yeni sohbet", key="yeni_sohbet_btn", use_container_width=True)
+        with ys_menu_col:
+            with st.popover("⋮", help="Sohbet seçenekleri", use_container_width=True):
+                if st.button("📌 Sabitli sohbetler", key="mobile_ys_pinned_btn", use_container_width=True):
+                    st.session_state.etiket_filtre = "Tümü"
+                    st.rerun()
+                if st.button("👑 Planlar & Pro", key="mobile_ys_pro_btn", use_container_width=True):
+                    st.session_state.pro_modal_acik = True
+                    st.session_state.odeme_adimi = 0
+                    st.session_state.odeme_gecis_bekliyor = False
+                    st.rerun()
+                if st.button("⏱️ Kullanım sınırları", key="mobile_ys_limits_btn", use_container_width=True):
+                    st.session_state.ayarlar_kullanim_sinirlari_acik = not st.session_state.ayarlar_kullanim_sinirlari_acik
+                    st.rerun()
+
+    if yeni_sohbet_basildi:
         yeni = yeni_sohbet_olustur("Yeni Sohbet")
         st.session_state.chats.insert(0, yeni)
         st.session_state.active_chat_id = yeni["id"]
