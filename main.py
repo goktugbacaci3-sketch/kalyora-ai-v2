@@ -1495,13 +1495,16 @@ st.markdown(f"""
         .main .block-container > div[data-testid="stVerticalBlock"] {{
             gap: 0.28rem !important;
         }}
-        [data-testid="stHorizontalBlock"] {{
+        .main [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
             max-width: 100% !important;
             width: 100% !important;
             gap: 0.24rem !important;
             box-sizing: border-box !important;
         }}
-        [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+        .main [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
             min-width: 0 !important;
             box-sizing: border-box !important;
         }}
@@ -1512,11 +1515,11 @@ st.markdown(f"""
             max-width: 100% !important;
             text-align: center !important;
         }}
-        .stButton > button,
-        .stFormSubmitButton > button,
-        div[data-testid="stPopover"] > button,
-        .stSelectbox > div > div,
-        .stTextInput > div > div > input {{
+        .main .stButton > button,
+        .main .stFormSubmitButton > button,
+        .main div[data-testid="stPopover"] > button,
+        .main .stSelectbox > div > div,
+        .main .stTextInput > div > div > input {{
             min-height: 1.95rem !important;
             height: 1.95rem !important;
             min-width: 0 !important;
@@ -1533,6 +1536,7 @@ st.markdown(f"""
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] {{
             flex-direction: column !important;
+            flex-wrap: nowrap !important;
             gap: 0.28rem !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
@@ -1553,6 +1557,7 @@ st.markdown(f"""
             margin: 0 auto !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
             gap: 0.28rem !important;
@@ -1578,6 +1583,7 @@ st.markdown(f"""
             margin: 0 auto !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
             flex-direction: row !important;
             flex-wrap: wrap !important;
             row-gap: 0.28rem !important;
@@ -1624,6 +1630,7 @@ st.markdown(f"""
             margin: 0 auto !important;
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
             gap: 0.25rem !important;
@@ -1650,6 +1657,7 @@ st.markdown(f"""
         }}
         div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"],
         div[class*="st-key-kuantum_tek_kutu"] [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
             gap: 0.24rem !important;
@@ -1676,6 +1684,7 @@ st.markdown(f"""
             max-width: 2.15rem !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] div[data-testid="stForm"] [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
             gap: 0.22rem !important;
