@@ -1485,16 +1485,16 @@ st.markdown(f"""
             min-height: 2rem !important;
         }}
         .main .block-container {{
-            padding-left: 0.25rem !important;
-            padding-right: 0.25rem !important;
+            padding-left: 0.3rem !important;
+            padding-right: 0.3rem !important;
             padding-top: 0 !important;
-            padding-bottom: 0.15rem !important;
+            padding-bottom: 0.2rem !important;
             max-width: 100% !important;
             width: 100% !important;
             margin: 0 auto !important;
         }}
         .main .block-container > div[data-testid="stVerticalBlock"] {{
-            gap: 0.01rem !important;
+            gap: 0.04rem !important;
         }}
         .main [data-testid="stVerticalBlock"] > div {{
             margin-top: 0 !important;
@@ -1504,17 +1504,17 @@ st.markdown(f"""
         }}
         .main [data-testid="stMarkdown"] p {{
             margin-top: 0 !important;
-            margin-bottom: 0.01rem !important;
-            line-height: 1.05 !important;
-            font-size: 0.78rem !important;
+            margin-bottom: 0.02rem !important;
+            line-height: 1.12 !important;
+            font-size: 0.82rem !important;
         }}
         .main [data-testid="stCaptionContainer"] {{
             margin-top: 0 !important;
-            margin-bottom: 0.01rem !important;
+            margin-bottom: 0.02rem !important;
             padding-top: 0 !important;
             padding-bottom: 0 !important;
-            line-height: 1.05 !important;
-            font-size: 0.72rem !important;
+            line-height: 1.12 !important;
+            font-size: 0.76rem !important;
         }}
         .main [data-testid="stHorizontalBlock"] {{
             display: flex !important;
@@ -1522,7 +1522,7 @@ st.markdown(f"""
             flex-wrap: wrap !important;
             max-width: 100% !important;
             width: 100% !important;
-            gap: 0.1rem !important;
+            gap: 0.15rem !important;
             box-sizing: border-box !important;
         }}
         .main [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
@@ -1533,10 +1533,10 @@ st.markdown(f"""
             box-sizing: border-box !important;
         }}
         h1 {{
-            font-size: 1.42rem !important;
-            line-height: 1.06 !important;
-            margin-top: -0.06rem !important;
-            margin-bottom: 0.02rem !important;
+            font-size: 1.52rem !important;
+            line-height: 1.08 !important;
+            margin-top: -0.04rem !important;
+            margin-bottom: 0.03rem !important;
             padding: 0 !important;
             max-width: 100% !important;
             text-align: center !important;
@@ -1546,26 +1546,26 @@ st.markdown(f"""
         .main div[data-testid="stPopover"] > button,
         .main .stSelectbox > div > div,
         .main .stTextInput > div > div > input {{
-            min-height: 1.45rem !important;
-            height: 1.45rem !important;
+            min-height: 1.65rem !important;
+            height: 1.65rem !important;
             min-width: 0 !important;
             max-width: 100% !important;
-            font-size: 0.64rem !important;
-            line-height: 1 !important;
-            padding: 0.02rem 0.16rem !important;
-            border-radius: 6px !important;
+            font-size: 0.72rem !important;
+            line-height: 1.05 !important;
+            padding: 0.04rem 0.24rem !important;
+            border-radius: 8px !important;
             box-sizing: border-box !important;
         }}
 
         div[class*="st-key-kuantum_ust_bar"] {{
-            width: 88% !important;
-            max-width: 19rem !important;
-            margin: 0 auto 0.02rem auto !important;
+            width: 90% !important;
+            max-width: 20rem !important;
+            margin: 0 auto 0.04rem auto !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] {{
             flex-direction: column !important;
             flex-wrap: nowrap !important;
-            gap: 0.06rem !important;
+            gap: 0.08rem !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
             width: 100% !important;
@@ -1573,44 +1573,34 @@ st.markdown(f"""
         }}
         div[class*="st-key-kuantum_ust_bar"] .stButton > button {{
             width: 100% !important;
-            min-height: 1.38rem !important;
-            height: 1.38rem !important;
+            min-height: 1.56rem !important;
+            height: 1.56rem !important;
             justify-content: center !important;
             text-align: center !important;
         }}
 
-        /* Ruh Hali Modu ve Okuma Modu: daha geniş/açık, arada sıfır boşluk, yazı tam sığar */
+        /* Ruh Hali Modu ve Okuma Modu: ortalanmış, araları açık ve daha büyük */
         div[class*="st-key-kuantum_mod_satiri"] {{
-            width: 94% !important;
-            max-width: 21.5rem !important;
-            margin: 0.03rem auto !important;
+            width: 96% !important;
+            max-width: 23rem !important;
+            margin: 0.16rem auto !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
-            gap: 0 !important;
+            gap: 0.55rem !important;
             justify-content: center !important;
             align-items: center !important;
             width: 100% !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            flex: 1 1 50% !important;
-            width: 50% !important;
+            flex: 1 1 0 !important;
+            width: auto !important;
             min-width: 0 !important;
-            max-width: 50% !important;
+            max-width: calc(50% - 0.28rem) !important;
             padding: 0 !important;
             margin: 0 !important;
-        }}
-        div[class*="st-key-kuantum_mod_satiri"] div[data-testid="column"]:first-child .stButton > button,
-        div[class*="st-key-kuantum_mod_satiri"] div[data-testid="column"]:first-child .stSelectbox > div > div {{
-            border-top-right-radius: 0 !important;
-            border-bottom-right-radius: 0 !important;
-            border-right: none !important;
-        }}
-        div[class*="st-key-kuantum_mod_satiri"] div[data-testid="column"]:last-child .stButton > button {{
-            border-top-left-radius: 0 !important;
-            border-bottom-left-radius: 0 !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] .stButton,
         div[class*="st-key-kuantum_mod_satiri"] .stSelectbox,
@@ -1620,12 +1610,13 @@ st.markdown(f"""
             width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
-            min-height: 1.56rem !important;
-            height: 1.56rem !important;
-            font-size: 0.62rem !important;
+            min-height: 2.05rem !important;
+            height: 2.05rem !important;
+            font-size: 0.76rem !important;
             letter-spacing: -0.01em !important;
-            line-height: 1 !important;
-            padding: 0.02rem 0.22rem !important;
+            line-height: 1.05 !important;
+            padding: 0.08rem 0.35rem !important;
+            border-radius: 10px !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -1644,16 +1635,17 @@ st.markdown(f"""
             overflow: hidden !important;
         }}
 
+        /* Kendini Tanıt / Kod Yazdır / Fikir Üret: biraz büyütülmüş ve aralıklı */
         div[class*="st-key-kuantum_hizli_komutlar"] {{
-            width: 88% !important;
-            max-width: 19rem !important;
-            margin: 0.03rem auto !important;
+            width: 92% !important;
+            max-width: 21.5rem !important;
+            margin: 0.14rem auto !important;
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
             flex-direction: column !important;
             flex-wrap: nowrap !important;
-            gap: 0.06rem !important;
+            gap: 0.24rem !important;
             justify-content: center !important;
             align-items: center !important;
         }}
@@ -1664,38 +1656,38 @@ st.markdown(f"""
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] .stButton > button {{
             width: 100% !important;
-            min-height: 1.38rem !important;
-            height: 1.38rem !important;
-            font-size: 0.64rem !important;
-            line-height: 1 !important;
-            padding: 0.02rem 0.16rem !important;
-            border-radius: 6px !important;
+            min-height: 1.92rem !important;
+            height: 1.92rem !important;
+            font-size: 0.8rem !important;
+            line-height: 1.05 !important;
+            padding: 0.08rem 0.35rem !important;
+            border-radius: 10px !important;
             justify-content: center !important;
             text-align: center !important;
         }}
 
-        /* Alt satır: + Araçlar, mesaj kutusu, yukarı ok ve mikrofon iç içe girmeden ayrı ayrı hizalanır */
+        /* Alt satır: + Araçlar, mesaj kutusu ve yanındaki butonlar iç içe girmeden, küçültülmeden ayrı hizalanır */
         div[class*="st-key-kuantum_arti_satiri"],
         div[class*="st-key-kuantum_tek_kutu"] {{
-            width: 96% !important;
-            max-width: 22rem !important;
-            margin: 0.04rem auto !important;
+            width: 98% !important;
+            max-width: 24rem !important;
+            margin: 0.12rem auto !important;
         }}
         div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
-            gap: 0.22rem !important;
+            gap: 0.45rem !important;
             justify-content: flex-start !important;
             align-items: center !important;
             width: 100% !important;
             max-width: 100% !important;
         }}
         div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
-            flex: 0 0 5.4rem !important;
-            width: 5.4rem !important;
-            min-width: 5.4rem !important;
-            max-width: 5.4rem !important;
+            flex: 0 0 6.8rem !important;
+            width: 6.8rem !important;
+            min-width: 6.8rem !important;
+            max-width: 6.8rem !important;
         }}
         div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
             flex: 1 1 0 !important;
@@ -1706,7 +1698,7 @@ st.markdown(f"""
             display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
-            gap: 0.26rem !important;
+            gap: 0.55rem !important;
             align-items: center !important;
             width: 100% !important;
             max-width: 100% !important;
@@ -1714,17 +1706,17 @@ st.markdown(f"""
         div[class*="st-key-kuantum_tek_kutu"] > div > div[data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
             flex: 1 1 auto !important;
             min-width: 0 !important;
-            max-width: calc(100% - 2.35rem) !important;
+            max-width: calc(100% - 3.35rem) !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] > div > div[data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
-            flex: 0 0 2.05rem !important;
-            width: 2.05rem !important;
-            min-width: 2.05rem !important;
-            max-width: 2.05rem !important;
+            flex: 0 0 2.8rem !important;
+            width: 2.8rem !important;
+            min-width: 2.8rem !important;
+            max-width: 2.8rem !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] div[data-testid="stForm"] {{
-            padding: 0.14rem 0.2rem !important;
-            border-radius: 8px !important;
+            padding: 0.25rem 0.32rem !important;
+            border-radius: 12px !important;
             width: 100% !important;
             max-width: 100% !important;
             box-sizing: border-box !important;
@@ -1733,34 +1725,36 @@ st.markdown(f"""
             display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
-            gap: 0.22rem !important;
+            gap: 0.45rem !important;
             align-items: center !important;
             width: 100% !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] div[data-testid="stForm"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
             flex: 1 1 auto !important;
             min-width: 0 !important;
-            max-width: calc(100% - 2.15rem) !important;
+            max-width: calc(100% - 3.1rem) !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] div[data-testid="stForm"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
-            flex: 0 0 1.9rem !important;
-            width: 1.9rem !important;
-            min-width: 1.9rem !important;
-            max-width: 1.9rem !important;
+            flex: 0 0 2.65rem !important;
+            width: 2.65rem !important;
+            min-width: 2.65rem !important;
+            max-width: 2.65rem !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] .stTextInput > div > div > input {{
-            min-height: 1.52rem !important;
-            height: 1.52rem !important;
-            font-size: 0.64rem !important;
+            min-height: 2.15rem !important;
+            height: 2.15rem !important;
+            font-size: 0.82rem !important;
+            padding: 0.1rem 0.4rem !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] .stButton > button,
         div[class*="st-key-kuantum_tek_kutu"] .stFormSubmitButton > button,
         div[class*="st-key-kuantum_arti_satiri"] .stButton > button,
         div[class*="st-key-kuantum_arti_satiri"] div[data-testid="stPopover"] > button {{
-            min-height: 1.52rem !important;
-            height: 1.52rem !important;
-            padding: 0 0.16rem !important;
-            font-size: 0.64rem !important;
+            min-height: 2.15rem !important;
+            height: 2.15rem !important;
+            min-width: 2.5rem !important;
+            padding: 0 0.35rem !important;
+            font-size: 0.85rem !important;
         }}
     }}
 
@@ -3149,7 +3143,7 @@ else:
 
     okuma_aktif = bool(st.session_state.get("okuma_modu_aktif", True))
     with st.container(key="kuantum_mod_satiri"):
-        k_alt2, k_alt3 = st.columns([5.0, 5.0], gap="small")
+        k_alt2, k_alt3 = st.columns([5.0, 5.0], gap="medium")
         with k_alt2:
             if plus_aktif_mi():
                 ruh_secenekleri = list(RUH_HALI_AYARLARI.keys())
@@ -3180,7 +3174,7 @@ else:
                 verileri_kaydet()
                 st.rerun()
 
-    st.markdown("<hr style='margin: 0.02rem 0 0.03rem 0;'>", unsafe_allow_html=True)
+    st.markdown("<hr style='margin: 0.04rem 0 0.05rem 0;'>", unsafe_allow_html=True)
 
     if st.session_state.get("active_plan") == "plus":
         r_col1, r_col2 = st.columns([7.0, 3.0], gap="small")
