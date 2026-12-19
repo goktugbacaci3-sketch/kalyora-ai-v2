@@ -1577,12 +1577,17 @@ st.markdown(f"""
             justify-content: center !important;
         }}
 
-        div[class*="st-key-kuantum_arac_satiri"] {{
+        /* Mobil araç satırı: kırılma ve genişlik düzeltmesi */
+        div[class*="st-key-kuantum_arac_satiri"],
+        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]),
+        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) {{
             width: 96% !important;
             max-width: 23rem !important;
             margin: 0 auto !important;
         }}
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] {{
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"],
+        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]),
+        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) {{
             display: flex !important;
             flex-direction: row !important;
             flex-wrap: wrap !important;
@@ -1591,37 +1596,47 @@ st.markdown(f"""
             justify-content: center !important;
             align-items: center !important;
         }}
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
-            flex: 1 1 13.5rem !important;
-            min-width: 11rem !important;
-        }}
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
-            flex: 0 0 5.4rem !important;
-            width: 5.4rem !important;
-            min-width: 5.4rem !important;
-        }}
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(3),
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(4),
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(5),
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(6) {{
-            flex: 0 0 2.35rem !important;
-            width: 2.35rem !important;
-            min-width: 2.35rem !important;
-            max-width: 2.35rem !important;
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"],
+        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]) > div[data-testid="column"],
+        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) > div[data-testid="column"] {{
+            flex: 1 1 auto !important;
+            width: auto !important;
+            min-width: 2.45rem !important;
+            max-width: 100% !important;
             padding: 0 !important;
         }}
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child,
+        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]) > div[data-testid="column"]:first-child,
+        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) > div[data-testid="column"]:first-child {{
+            flex: 1 1 100% !important;
+            width: 100% !important;
+        }}
         div[class*="st-key-kuantum_arac_satiri"] .stButton > button,
-        div[class*="st-key-kuantum_arac_satiri"] div[data-testid="stPopover"] > button {{
+        div[class*="st-key-kuantum_arac_satiri"] div[data-testid="stPopover"] > button,
+        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]) .stButton > button,
+        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) .stButton > button,
+        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]) div[data-testid="stPopover"] > button,
+        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) div[data-testid="stPopover"] > button {{
+            width: 100% !important;
+            min-width: 2.35rem !important;
             min-height: 1.85rem !important;
             height: 1.85rem !important;
             font-size: 0.7rem !important;
-            padding: 0.08rem 0.22rem !important;
+            padding: 0.08rem 0.24rem !important;
             justify-content: center !important;
         }}
-        div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
+        div[class*="st-key-kuantum_arac_satiri"] .stTextInput,
+        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]) .stTextInput,
+        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) .stTextInput {{
+            width: 100% !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input,
+        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]) .stTextInput > div > div > input,
+        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) .stTextInput > div > div > input {{
             min-height: 1.9rem !important;
             height: 1.9rem !important;
             font-size: 0.74rem !important;
+            width: 100% !important;
         }}
 
         div[class*="st-key-kuantum_hizli_komutlar"] {{
@@ -1632,16 +1647,17 @@ st.markdown(f"""
         div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
             flex-direction: row !important;
-            flex-wrap: nowrap !important;
+            flex-wrap: wrap !important;
             gap: 0.25rem !important;
             justify-content: center !important;
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            flex: 1 1 0 !important;
+            flex: 1 1 auto !important;
             width: auto !important;
-            min-width: 0 !important;
+            min-width: 4.5rem !important;
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] .stButton > button {{
+            width: 100% !important;
             min-height: 1.95rem !important;
             height: 1.95rem !important;
             font-size: 0.7rem !important;
