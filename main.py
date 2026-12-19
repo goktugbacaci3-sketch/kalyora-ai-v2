@@ -1466,7 +1466,7 @@ st.markdown(f"""
     footer {{visibility: hidden !important;}}
 
     .main .block-container {{
-        padding-top: 0.35rem !important;
+        padding-top: 0.25rem !important;
         padding-bottom: 1.2rem !important;
         max-width: 50rem !important;
         width: 100% !important;
@@ -1557,15 +1557,16 @@ st.markdown(f"""
             box-sizing: border-box !important;
         }}
 
+        /* En üstteki butonlar: en yukarıda ve boyutları büyütülmüş */
         div[class*="st-key-kuantum_ust_bar"] {{
-            width: 90% !important;
-            max-width: 20rem !important;
-            margin: 0 auto 0.04rem auto !important;
+            width: 96% !important;
+            max-width: 23rem !important;
+            margin: -0.15rem auto 0.18rem auto !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] {{
             flex-direction: column !important;
             flex-wrap: nowrap !important;
-            gap: 0.08rem !important;
+            gap: 0.24rem !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
             width: 100% !important;
@@ -1573,8 +1574,11 @@ st.markdown(f"""
         }}
         div[class*="st-key-kuantum_ust_bar"] .stButton > button {{
             width: 100% !important;
-            min-height: 1.56rem !important;
-            height: 1.56rem !important;
+            min-height: 2.15rem !important;
+            height: 2.15rem !important;
+            font-size: 0.9rem !important;
+            font-weight: 700 !important;
+            border-radius: 11px !important;
             justify-content: center !important;
             text-align: center !important;
         }}
@@ -1583,7 +1587,7 @@ st.markdown(f"""
         div[class*="st-key-kuantum_mod_satiri"] {{
             width: 96% !important;
             max-width: 23rem !important;
-            margin: 0.16rem auto !important;
+            margin: 0.22rem auto !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
@@ -1610,13 +1614,14 @@ st.markdown(f"""
             width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
-            min-height: 2.05rem !important;
-            height: 2.05rem !important;
-            font-size: 0.76rem !important;
+            min-height: 2.25rem !important;
+            height: 2.25rem !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
             letter-spacing: -0.01em !important;
             line-height: 1.05 !important;
-            padding: 0.08rem 0.35rem !important;
-            border-radius: 10px !important;
+            padding: 0.1rem 0.38rem !important;
+            border-radius: 11px !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -1635,11 +1640,11 @@ st.markdown(f"""
             overflow: hidden !important;
         }}
 
-        /* Kendini Tanıt / Kod Yazdır / Fikir Üret: biraz büyütülmüş ve aralıklı */
+        /* Kendini Tanıt / Kod Yazdır / Fikir Üret: büyütülmüş ve aralıklı */
         div[class*="st-key-kuantum_hizli_komutlar"] {{
             width: 92% !important;
             max-width: 21.5rem !important;
-            margin: 0.14rem auto !important;
+            margin: 0.16rem auto !important;
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
@@ -1656,9 +1661,9 @@ st.markdown(f"""
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] .stButton > button {{
             width: 100% !important;
-            min-height: 1.92rem !important;
-            height: 1.92rem !important;
-            font-size: 0.8rem !important;
+            min-height: 1.98rem !important;
+            height: 1.98rem !important;
+            font-size: 0.82rem !important;
             line-height: 1.05 !important;
             padding: 0.08rem 0.35rem !important;
             border-radius: 10px !important;
@@ -1671,7 +1676,7 @@ st.markdown(f"""
         div[class*="st-key-kuantum_tek_kutu"] {{
             width: 98% !important;
             max-width: 24rem !important;
-            margin: 0.12rem auto !important;
+            margin: 0.14rem auto !important;
         }}
         div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
@@ -1741,24 +1746,23 @@ st.markdown(f"""
             max-width: 2.65rem !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] .stTextInput > div > div > input {{
-            min-height: 2.15rem !important;
-            height: 2.15rem !important;
-            font-size: 0.82rem !important;
-            padding: 0.1rem 0.4rem !important;
+            min-height: 2.2rem !important;
+            height: 2.2rem !important;
+            font-size: 0.84rem !important;
+            padding: 0.1rem 0.42rem !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] .stButton > button,
         div[class*="st-key-kuantum_tek_kutu"] .stFormSubmitButton > button,
         div[class*="st-key-kuantum_arti_satiri"] .stButton > button,
         div[class*="st-key-kuantum_arti_satiri"] div[data-testid="stPopover"] > button {{
-            min-height: 2.15rem !important;
-            height: 2.15rem !important;
-            min-width: 2.5rem !important;
+            min-height: 2.2rem !important;
+            height: 2.2rem !important;
+            min-width: 2.55rem !important;
             padding: 0 0.35rem !important;
-            font-size: 0.85rem !important;
+            font-size: 0.9rem !important;
         }}
     }}
 
-    /* Bilgisayarda + Araçlar içindeki Şablon/Favoriler/Bulmaca/İstatistik/Dışa Aktar gizli kalsın (sadece ana ekranda dursun) */
     @media (min-width: 641px) {{
         .mobil-arac-ayirici,
         .mobil-arac-ayirici ~ div,
@@ -4058,7 +4062,6 @@ else:
                     st.session_state.arti_araci = "not"
                     st.rerun()
 
-                # Sadece mobilde + Araçlar içine toplanan araçlar (bilgisayarda gizlenir; sadece ana ekranda kalır)
                 st.markdown('<div class="mobil-arac-ayirici"></div>', unsafe_allow_html=True)
                 if plus_acik:
                     sablon_secenek_mobil = [s for s in PROMPT_SABLONLARI.keys() if s != "Standart (Şablon Yok)"]
