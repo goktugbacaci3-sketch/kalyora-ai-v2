@@ -584,9 +584,6 @@ if "bulmaca_cozulen_idler" not in st.session_state:
 if "arti_araci" not in st.session_state:
     st.session_state.arti_araci = None
 
-if "diger_yuklemeler_acik" not in st.session_state:
-    st.session_state.diger_yuklemeler_acik = False
-
 if "last_audio_id" not in st.session_state:
     st.session_state.last_audio_id = None
 
@@ -1581,8 +1578,12 @@ st.markdown(f"""
             justify-content: center !important;
         }}
 
-        /* Sadece mobilde ortadaki ikincil araçları gizle (+ Araçlar içine taşındılar) */
-        div[class*="st-key-kuantum_arac_satiri"] .mobil-arac-gizle {{
+        /* Sadece mobilde ana ekranda görünen ikincil araçları gizle (+ Araçlar içine taşındılar) */
+        div[class*="st-key-kuantum_arac_satiri"] > div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+2),
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+2),
+        div[class*="st-key-kuantum_arac_satiri"] .mobil-arac-gizle,
+        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]) > div[data-testid="column"]:nth-child(n+2),
+        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) > div[data-testid="column"]:nth-child(n+2) {{
             display: none !important;
         }}
 
@@ -1701,8 +1702,13 @@ st.markdown(f"""
         }}
     }}
 
+    /* Bilgisayarda + Araçlar içi boş kalsın (sadece mobilde doldurulur) */
     @media (min-width: 641px) {{
         .mobil-arac-ayirici {{
+            display: none !important;
+        }}
+        div[data-testid="stPopoverBody"]:has(.mobil-arac-ayirici) > div > div[data-testid="stVerticalBlock"] > div:has(.mobil-arac-ayirici),
+        div[data-testid="stPopoverBody"]:has(.mobil-arac-ayirici) > div > div[data-testid="stVerticalBlock"] > div:has(.mobil-arac-ayirici) ~ div {{
             display: none !important;
         }}
     }}
@@ -2567,7 +2573,7 @@ with st.sidebar:
                 st.session_state.geri_bildirim_panel_acik = False
                 st.rerun()
 
-    st.caption(f"⚡ KalyoraAI • v6.57 ({aktif_plan_etiketi or 'Ücretsiz'})")
+    st.caption(f"⚡ KalyoraAI • v6.58 ({aktif_plan_etiketi or 'Ücretsiz'})")
 
     hesap_bilgi = st.session_state.account_profile
     ad_soyad_buton_etiket = f"👤 {hesap_bilgi['full_name']}" if hesap_bilgi.get("full_name") else "👤 Ad Soyad"
@@ -4019,24 +4025,12 @@ else:
                 if st.button("📷 Kamera", key="menu_kamera_direkt", use_container_width=True):
                     st.session_state.arti_araci = "kamera"
                     st.rerun()
-                if st.button("⋯ Diğer Yüklemeler", key="menu_diger_yuklemeler", use_container_width=True):
-                    st.session_state.diger_yuklemeler_acik = not st.session_state.diger_yuklemeler_acik
+                if st.button("📝 Not Defteri", key="menu_not_defteri", use_container_width=True):
+                    st.session_state.arti_araci = "not"
                     st.rerun()
-                if st.session_state.diger_yuklemeler_acik:
-                    st.markdown("---")
-                    if st.button("🖼️ Fotoğraflar", key="menu_google_fotograflar", use_container_width=True):
-                        st.session_state.arti_araci = "foto"
-                        st.rerun()
-                    if st.button("📷 Kamera", key="menu_kamera_diger", use_container_width=True):
-                        st.session_state.arti_araci = "kamera"
-                        st.rerun()
-                    if st.button("📝 Not Defteri", key="menu_not_defteri", use_container_width=True):
-                        st.session_state.arti_araci = "not"
-                        st.rerun()
 
-                # Sadece mobilde ortadaki satırdan taşınan araçlar
-                st.markdown('<div class="mobil-arac-ayirici">', unsafe_allow_html=True)
-                st.markdown("---")
+                # Sadece mobilde + Araçlar içine toplanan araçlar (bilgisayarda içi boş kalır)
+                st.markdown('<div class="mobil-arac-ayirici"></div>', unsafe_allow_html=True)
                 if plus_acik:
                     sablon_secenek_mobil = [s for s in PROMPT_SABLONLARI.keys() if s != "Standart (Şablon Yok)"]
                     for idx_ms, s_adi in enumerate(sablon_secenek_mobil):
@@ -4103,7 +4097,6 @@ else:
                         if st.button("🔒📤 Dışa Aktar", key="mobil_menu_locked_export", use_container_width=True):
                             ucretli_ozellik_uyarisi("Sohbeti Dışa Aktar (.md / .json / .txt)", "Pro")
                             st.rerun()
-                st.markdown("</div>", unsafe_allow_html=True)
         with a_durum:
             if st.session_state.voice_draft_text:
                 st.caption(f"🎙️ Algılanan ses kutuda hazır: **{st.session_state.voice_draft_text}** — göndermek için ↑ tuşuna bas.")
