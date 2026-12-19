@@ -1498,14 +1498,17 @@ st.markdown(f"""
         .main [data-testid="stHorizontalBlock"] {{
             display: flex !important;
             flex-direction: row !important;
-            flex-wrap: nowrap !important;
+            flex-wrap: wrap !important;
             max-width: 100% !important;
             width: 100% !important;
             gap: 0.24rem !important;
             box-sizing: border-box !important;
         }}
         .main [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+            flex: 1 1 auto !important;
+            width: auto !important;
             min-width: 0 !important;
+            max-width: 100% !important;
             box-sizing: border-box !important;
         }}
         h1 {{
@@ -1552,8 +1555,8 @@ st.markdown(f"""
         }}
 
         div[class*="st-key-kuantum_mod_satiri"] {{
-            width: 78% !important;
-            max-width: 18.5rem !important;
+            width: 96% !important;
+            max-width: 23rem !important;
             margin: 0 auto !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
@@ -1570,6 +1573,7 @@ st.markdown(f"""
         }}
         div[class*="st-key-kuantum_mod_satiri"] .stButton > button,
         div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div > div {{
+            width: 100% !important;
             min-height: 1.85rem !important;
             height: 1.85rem !important;
             font-size: 0.7rem !important;
@@ -1599,9 +1603,9 @@ st.markdown(f"""
         div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"],
         [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]) > div[data-testid="column"],
         [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) > div[data-testid="column"] {{
-            flex: 1 1 auto !important;
+            flex: 1 1 22% !important;
             width: auto !important;
-            min-width: 2.45rem !important;
+            min-width: 3.1rem !important;
             max-width: 100% !important;
             padding: 0 !important;
         }}
@@ -1652,9 +1656,9 @@ st.markdown(f"""
             justify-content: center !important;
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            flex: 1 1 auto !important;
+            flex: 1 1 30% !important;
             width: auto !important;
-            min-width: 4.5rem !important;
+            min-width: 5.2rem !important;
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] .stButton > button {{
             width: 100% !important;
@@ -1681,9 +1685,9 @@ st.markdown(f"""
             max-width: 100% !important;
         }}
         div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
-            flex: 0 0 5.2rem !important;
-            width: 5.2rem !important;
-            min-width: 5.2rem !important;
+            flex: 0 0 5.6rem !important;
+            width: 5.6rem !important;
+            min-width: 5.6rem !important;
         }}
         div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
             flex: 1 1 0 !important;
