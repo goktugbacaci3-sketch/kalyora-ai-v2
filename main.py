@@ -1578,25 +1578,19 @@ st.markdown(f"""
             justify-content: center !important;
         }}
 
-        /* Sadece mobilde ana ekranda görünen ikincil araçları gizle (+ Araçlar içine taşındılar) */
-        div[class*="st-key-kuantum_arac_satiri"] > div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+2),
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+2),
-        div[class*="st-key-kuantum_arac_satiri"] .mobil-arac-gizle,
-        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]) > div[data-testid="column"]:nth-child(n+2),
-        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) > div[data-testid="column"]:nth-child(n+2) {{
+        /* Mobilde ana ekranda Şablon, Favoriler, Bulmaca, İstatistik ve Dışa Aktar görünmesin (+ Araçlar içine taşındılar) */
+        div[class*="st-key-kuantum_arac_satiri"] > div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:first-child > div[data-testid="column"]:not(:first-child),
+        div[class*="st-key-kuantum_arac_satiri"] > div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:not(:first-child),
+        div[class*="st-key-kuantum_arac_satiri"] .mobil-arac-gizle {{
             display: none !important;
         }}
 
-        div[class*="st-key-kuantum_arac_satiri"],
-        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]),
-        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) {{
+        div[class*="st-key-kuantum_arac_satiri"] {{
             width: 96% !important;
             max-width: 23rem !important;
             margin: 0 auto !important;
         }}
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"],
-        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]),
-        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) {{
+        div[class*="st-key-kuantum_arac_satiri"] > div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:first-child {{
             display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
@@ -1604,20 +1598,14 @@ st.markdown(f"""
             justify-content: center !important;
             align-items: center !important;
         }}
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child,
-        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]) > div[data-testid="column"]:first-child,
-        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) > div[data-testid="column"]:first-child {{
+        div[class*="st-key-kuantum_arac_satiri"] > div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:first-child > div[data-testid="column"]:first-child {{
             flex: 1 1 100% !important;
             width: 100% !important;
         }}
-        div[class*="st-key-kuantum_arac_satiri"] .stTextInput,
-        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]) .stTextInput,
-        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) .stTextInput {{
+        div[class*="st-key-kuantum_arac_satiri"] .stTextInput {{
             width: 100% !important;
         }}
-        div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input,
-        [data-testid="stHorizontalBlock"]:has(button[key*="toggle_bookmarks_btn"]) .stTextInput > div > div > input,
-        [data-testid="stHorizontalBlock"]:has(button[key*="locked_template_btn"]) .stTextInput > div > div > input {{
+        div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
             min-height: 1.9rem !important;
             height: 1.9rem !important;
             font-size: 0.74rem !important;
@@ -1702,13 +1690,13 @@ st.markdown(f"""
         }}
     }}
 
-    /* Bilgisayarda + Araçlar içi boş kalsın (sadece mobilde doldurulur) */
+    /* Bilgisayarda + Araçlar içindeki Şablon/Favoriler/Bulmaca/İstatistik/Dışa Aktar gizli kalsın (sadece ana ekranda dursun) */
     @media (min-width: 641px) {{
-        .mobil-arac-ayirici {{
-            display: none !important;
-        }}
-        div[data-testid="stPopoverBody"]:has(.mobil-arac-ayirici) > div > div[data-testid="stVerticalBlock"] > div:has(.mobil-arac-ayirici),
-        div[data-testid="stPopoverBody"]:has(.mobil-arac-ayirici) > div > div[data-testid="stVerticalBlock"] > div:has(.mobil-arac-ayirici) ~ div {{
+        .mobil-arac-ayirici,
+        div[data-testid="stPopoverBody"] .mobil-arac-ayirici,
+        div[data-testid="stPopoverBody"] div:has(> .mobil-arac-ayirici) ~ div,
+        div[data-testid="stPopoverBody"] > div > div[data-testid="stVerticalBlock"] > div:has(.mobil-arac-ayirici),
+        div[data-testid="stPopoverBody"] > div > div[data-testid="stVerticalBlock"] > div:has(.mobil-arac-ayirici) ~ div {{
             display: none !important;
         }}
     }}
@@ -2573,7 +2561,7 @@ with st.sidebar:
                 st.session_state.geri_bildirim_panel_acik = False
                 st.rerun()
 
-    st.caption(f"⚡ KalyoraAI • v6.58 ({aktif_plan_etiketi or 'Ücretsiz'})")
+    st.caption(f"⚡ KalyoraAI • v6.59 ({aktif_plan_etiketi or 'Ücretsiz'})")
 
     hesap_bilgi = st.session_state.account_profile
     ad_soyad_buton_etiket = f"👤 {hesap_bilgi['full_name']}" if hesap_bilgi.get("full_name") else "👤 Ad Soyad"
@@ -4029,7 +4017,7 @@ else:
                     st.session_state.arti_araci = "not"
                     st.rerun()
 
-                # Sadece mobilde + Araçlar içine toplanan araçlar (bilgisayarda içi boş kalır)
+                # Sadece mobilde + Araçlar içine toplanan araçlar (bilgisayarda gizlenir; sadece ana ekranda kalır)
                 st.markdown('<div class="mobil-arac-ayirici"></div>', unsafe_allow_html=True)
                 if plus_acik:
                     sablon_secenek_mobil = [s for s in PROMPT_SABLONLARI.keys() if s != "Standart (Şablon Yok)"]
