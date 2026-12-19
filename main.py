@@ -1578,38 +1578,15 @@ st.markdown(f"""
             justify-content: center !important;
         }}
 
-        /* Mobilde ana ekranda Şablon, Favoriler, Bulmaca, İstatistik ve Dışa Aktar görünmesin (+ Araçlar içine taşındılar) */
-        div[class*="st-key-kuantum_arac_satiri"] > div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:first-child > div[data-testid="column"]:not(:first-child),
-        div[class*="st-key-kuantum_arac_satiri"] > div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:not(:first-child),
-        div[class*="st-key-kuantum_arac_satiri"] .mobil-arac-gizle {{
+        /* Mobilde ana ekrandaki ek araç satırlarını tamamen kaldırıp alttaki komutları yukarı çek */
+        div[class*="st-key-kuantum_arac_satiri"],
+        div[class*="st-key-kuantum_arac_satiri"] * {{
             display: none !important;
-        }}
-
-        div[class*="st-key-kuantum_arac_satiri"] {{
-            width: 96% !important;
-            max-width: 23rem !important;
-            margin: 0 auto !important;
-        }}
-        div[class*="st-key-kuantum_arac_satiri"] > div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:first-child {{
-            display: flex !important;
-            flex-direction: row !important;
-            flex-wrap: nowrap !important;
-            gap: 0.24rem !important;
-            justify-content: center !important;
-            align-items: center !important;
-        }}
-        div[class*="st-key-kuantum_arac_satiri"] > div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:first-child > div[data-testid="column"]:first-child {{
-            flex: 1 1 100% !important;
-            width: 100% !important;
-        }}
-        div[class*="st-key-kuantum_arac_satiri"] .stTextInput {{
-            width: 100% !important;
-        }}
-        div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
-            min-height: 1.9rem !important;
-            height: 1.9rem !important;
-            font-size: 0.74rem !important;
-            width: 100% !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
         }}
 
         div[class*="st-key-kuantum_hizli_komutlar"] {{
@@ -1619,22 +1596,22 @@ st.markdown(f"""
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
-            flex-direction: row !important;
-            flex-wrap: wrap !important;
-            gap: 0.25rem !important;
+            flex-direction: column !important;
+            flex-wrap: nowrap !important;
+            gap: 0.3rem !important;
             justify-content: center !important;
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            flex: 1 1 30% !important;
-            width: auto !important;
-            min-width: 5.2rem !important;
+            flex: 1 1 100% !important;
+            width: 100% !important;
+            min-width: 0 !important;
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] .stButton > button {{
             width: 100% !important;
-            min-height: 1.95rem !important;
-            height: 1.95rem !important;
-            font-size: 0.7rem !important;
-            padding: 0.1rem 0.24rem !important;
+            min-height: 2.05rem !important;
+            height: 2.05rem !important;
+            font-size: 0.76rem !important;
+            padding: 0.12rem 0.35rem !important;
             justify-content: center !important;
         }}
 
@@ -1693,8 +1670,14 @@ st.markdown(f"""
     /* Bilgisayarda + Araçlar içindeki Şablon/Favoriler/Bulmaca/İstatistik/Dışa Aktar gizli kalsın (sadece ana ekranda dursun) */
     @media (min-width: 641px) {{
         .mobil-arac-ayirici,
+        .mobil-arac-ayirici ~ div,
+        .mobil-arac-ayirici ~ .stButton,
+        .mobil-arac-ayirici ~ .stDownloadButton,
+        .mobil-arac-ayirici ~ div[data-testid="stMarkdown"],
         div[data-testid="stPopoverBody"] .mobil-arac-ayirici,
-        div[data-testid="stPopoverBody"] div:has(> .mobil-arac-ayirici) ~ div,
+        div[data-testid="stPopoverBody"] .mobil-arac-ayirici ~ div,
+        div[data-testid="stPopoverBody"] .mobil-arac-ayirici ~ .stButton,
+        div[data-testid="stPopoverBody"] .mobil-arac-ayirici ~ .stDownloadButton,
         div[data-testid="stPopoverBody"] > div > div[data-testid="stVerticalBlock"] > div:has(.mobil-arac-ayirici),
         div[data-testid="stPopoverBody"] > div > div[data-testid="stVerticalBlock"] > div:has(.mobil-arac-ayirici) ~ div {{
             display: none !important;
@@ -2561,7 +2544,7 @@ with st.sidebar:
                 st.session_state.geri_bildirim_panel_acik = False
                 st.rerun()
 
-    st.caption(f"⚡ KalyoraAI • v6.59 ({aktif_plan_etiketi or 'Ücretsiz'})")
+    st.caption(f"⚡ KalyoraAI • v6.60 ({aktif_plan_etiketi or 'Ücretsiz'})")
 
     hesap_bilgi = st.session_state.account_profile
     ad_soyad_buton_etiket = f"👤 {hesap_bilgi['full_name']}" if hesap_bilgi.get("full_name") else "👤 Ad Soyad"
@@ -3257,7 +3240,6 @@ else:
             )
             st.session_state.sohbet_arama_metni = arama_girdisi
         with arac_c2:
-            st.markdown('<div class="mobil-arac-gizle">', unsafe_allow_html=True)
             sablon_listesi = list(PROMPT_SABLONLARI.keys())
             if plus_acik:
                 mevcut_sablon = st.session_state.secili_sablon if st.session_state.secili_sablon in sablon_listesi else "Standart (Şablon Yok)"
@@ -3274,9 +3256,7 @@ else:
                 if st.button("🔒 Şablon", key="locked_template_btn", help="Hazır Şablon Seçici (Plus+)", use_container_width=True):
                     ucretli_ozellik_uyarisi("Hazır Şablon Seçici", "Plus")
                     st.rerun()
-            st.markdown("</div>", unsafe_allow_html=True)
         with arac_c3:
-            st.markdown('<div class="mobil-arac-gizle">', unsafe_allow_html=True)
             fav_etiket = f"🔖 ({len(favori_kayitlari)})" if pro_acik else "🔒🔖"
             fav_yardim = f"Mesaj Yer İmleri / Favoriler ({len(favori_kayitlari)}) — Pro+" if pro_acik else "Mesaj Yer İmleri (Favoriler) — Kalyora Pro planına özel (Kilitli)"
             if st.button(fav_etiket, key="toggle_bookmarks_btn", help=fav_yardim, use_container_width=True):
@@ -3285,9 +3265,7 @@ else:
                 else:
                     ucretli_ozellik_uyarisi("Mesaj Yer İmi (Favoriler)", "Pro")
                 st.rerun()
-            st.markdown("</div>", unsafe_allow_html=True)
         with arac_c4:
-            st.markdown('<div class="mobil-arac-gizle">', unsafe_allow_html=True)
             bulmaca_etiket = "🧩" if plus_acik else "🔒🧩"
             bulmaca_yardim = "Günlük Mini Bulmaca / Bilmece (Plus+)" if plus_acik else "Günlük Mini Bulmaca / Bilmece — Plus planına özel (Kilitli)"
             if st.button(bulmaca_etiket, key="toggle_puzzle_btn", help=bulmaca_yardim, use_container_width=True):
@@ -3298,15 +3276,11 @@ else:
                 else:
                     ucretli_ozellik_uyarisi("Günlük Mini Bulmaca / Bilmece", "Plus")
                 st.rerun()
-            st.markdown("</div>", unsafe_allow_html=True)
         with arac_c5:
-            st.markdown('<div class="mobil-arac-gizle">', unsafe_allow_html=True)
             if st.button("📊", key="toggle_stats_btn", help="Sohbet İstatistikleri", use_container_width=True):
                 st.session_state.istatistik_panel_acik = not st.session_state.istatistik_panel_acik
                 st.rerun()
-            st.markdown("</div>", unsafe_allow_html=True)
         with arac_c6:
-            st.markdown('<div class="mobil-arac-gizle">', unsafe_allow_html=True)
             if pro_acik:
                 with st.popover("📤", help="Sohbeti Dışa Aktar (.md / .json / .txt)", use_container_width=True):
                     if aktif_sohbet is not None:
@@ -3341,7 +3315,6 @@ else:
                 if st.button("🔒📤", key="locked_export_btn", help="Sohbeti Dışa Aktar (Pro+ — Kilitli)", use_container_width=True):
                     ucretli_ozellik_uyarisi("Sohbeti Dışa Aktar (.md / .json / .txt)", "Pro")
                     st.rerun()
-            st.markdown("</div>", unsafe_allow_html=True)
 
     if st.session_state.favoriler_panel_acik and pro_acik:
         with st.container(border=True):
