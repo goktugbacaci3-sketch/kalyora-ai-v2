@@ -1646,17 +1646,20 @@ st.markdown(f"""
             overflow: hidden !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] {{
+            display: block !important;
             width: 100% !important;
             max-width: 100% !important;
-            margin: 0.2rem auto 0.25rem auto !important;
+            margin: 0.25rem auto 0.3rem auto !important;
         }}
+        div[class*="st-key-kuantum_arac_satiri"] > div,
+        div[class*="st-key-kuantum_arac_satiri"] > div > div,
         div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] {{
-            display: flex !important;
-            flex-wrap: wrap !important;
+            display: block !important;
             width: 100% !important;
             max-width: 100% !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
+            display: block !important;
             flex: 1 1 100% !important;
             width: 100% !important;
             min-width: 100% !important;
@@ -1665,17 +1668,20 @@ st.markdown(f"""
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput,
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div,
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div {{
+            display: block !important;
             width: 100% !important;
             max-width: 100% !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
-            min-height: 2.4rem !important;
-            height: auto !important;
+            display: block !important;
+            min-height: 2.75rem !important;
+            height: 2.75rem !important;
             width: 100% !important;
+            min-width: 100% !important;
             max-width: 100% !important;
-            font-size: 0.9rem !important;
-            line-height: 1.3 !important;
-            padding: 0.35rem 0.7rem !important;
+            font-size: 0.96rem !important;
+            line-height: 1.35 !important;
+            padding: 0.45rem 0.85rem !important;
             white-space: nowrap !important;
             text-overflow: clip !important;
             overflow-x: auto !important;
