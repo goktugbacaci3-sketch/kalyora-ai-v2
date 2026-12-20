@@ -1482,7 +1482,7 @@ st.markdown(f"""
         margin-right: auto !important;
     }}
 
-    /* Metinlerin ... ile kesilmesini engelle ve alt satıra sar */
+    /* Genel metin sarma */
     .stMarkdown, .stMarkdown p, .stMarkdown div, .stMarkdown span,
     .stButton > button, .stButton > button div, .stButton > button p,
     .stFormSubmitButton > button, .stFormSubmitButton > button div, .stFormSubmitButton > button p,
@@ -1495,7 +1495,7 @@ st.markdown(f"""
         word-break: break-word !important;
     }}
 
-    /* Ruh Hali + Okuma Modu: tam metin ve alt satıra inebilen düzen */
+    /* Ruh Hali + Okuma Modu */
     div[class*="st-key-kuantum_mod_satiri"] {{
         width: 100% !important;
         max-width: 34rem !important;
@@ -1534,7 +1534,7 @@ st.markdown(f"""
         text-align: center !important;
     }}
 
-    /* Hızlı komutlar: taşmadan alt satıra inebilen yapı */
+    /* Hızlı komutlar */
     div[class*="st-key-kuantum_hizli_komutlar"] {{
         width: 100% !important;
         max-width: 50rem !important;
@@ -1565,7 +1565,7 @@ st.markdown(f"""
         border-radius: 10px !important;
     }}
 
-    /* + Araçlar butonu: sol tarafta ve metni kesilmeden */
+    /* + Araçlar butonu */
     div[class*="st-key-kuantum_arti_satiri"] {{
         width: 100% !important;
         max-width: 50rem !important;
@@ -1613,23 +1613,13 @@ st.markdown(f"""
             min-height: auto !important;
             display: block !important;
         }}
-        /* Üstte sadece Paylaş ve Planlar & Pro butonları (taşmadan ve kesilmeden) */
-        div[class*="st-key-kuantum_ust_bar"],
-        div[class*="st-key-kuantum_ust_bar"] > div,
-        div[class*="st-key-kuantum_ust_bar"] > div > div,
-        div[class*="st-key-kuantum_ust_bar"] [data-testid="stElementContainer"] {{
-            position: static !important;
-            width: auto !important;
-            max-width: none !important;
-            overflow: visible !important;
-        }}
+        /* Üstte sadece Paylaş ve Planlar & Pro butonları */
         div[class*="st-key-kuantum_ust_bar"] {{
             position: fixed !important;
-            top: 3.2rem !important;
-            left: 0.35rem !important;
+            top: 2.85rem !important;
             right: 0.35rem !important;
+            left: auto !important;
             z-index: 100000 !important;
-            transform: none !important;
             width: auto !important;
             max-width: calc(100vw - 0.7rem) !important;
             margin: 0 !important;
@@ -1646,8 +1636,8 @@ st.markdown(f"""
             flex-wrap: nowrap !important;
             align-items: center !important;
             justify-content: flex-end !important;
-            gap: 0.32rem !important;
-            width: 100% !important;
+            gap: 0.3rem !important;
+            width: auto !important;
             max-width: 100% !important;
             overflow: visible !important;
         }}
@@ -1660,28 +1650,26 @@ st.markdown(f"""
             width: auto !important;
             min-width: 0 !important;
             max-width: none !important;
-            position: static !important;
+            padding: 0 !important;
             overflow: visible !important;
         }}
-        div[class*="st-key-kuantum_ust_bar"] .stButton,
-        div[class*="st-key-kuantum_ust_bar"] .stButton > button,
-        div[class*="st-key-kuantum_ust_bar"] .stButton > button p,
-        div[class*="st-key-kuantum_ust_bar"] .stButton > button div,
-        div[class*="st-key-kuantum_ust_bar"] .stButton > button span {{
-            position: static !important;
-            min-height: 2.05rem !important;
-            height: auto !important;
+        div[class*="st-key-kuantum_ust_bar"] button,
+        div[class*="st-key-kuantum_ust_bar"] button * {{
+            white-space: nowrap !important;
+            text-overflow: clip !important;
+            overflow: visible !important;
+            max-width: none !important;
             width: auto !important;
             min-width: 0 !important;
-            max-width: none !important;
-            padding: 0.25rem 0.45rem !important;
-            font-size: 0.72rem !important;
-            line-height: 1.2 !important;
-            white-space: nowrap !important;
-            overflow: visible !important;
-            text-overflow: clip !important;
             overflow-wrap: normal !important;
             word-break: normal !important;
+        }}
+        div[class*="st-key-kuantum_ust_bar"] button {{
+            min-height: 2rem !important;
+            height: auto !important;
+            padding: 0.25rem 0.5rem !important;
+            font-size: 0.72rem !important;
+            line-height: 1.15 !important;
         }}
         .main .block-container h1 {{
             margin-top: 0.1rem !important;
@@ -1714,7 +1702,6 @@ st.markdown(f"""
             overflow: hidden !important;
         }}
 
-        /* Sohbette kelime ara kutusu: tam genişlik ve kesilmesiz */
         div[class*="st-key-kuantum_arac_satiri"],
         div[class*="st-key-kuantum_arac_satiri"] > div,
         div[class*="st-key-kuantum_arac_satiri"] > div > div,
@@ -2879,6 +2866,64 @@ with st.container(key="kuantum_ust_bar"):
             st.session_state.secilen_odeme_plan_id = None
             st.session_state.ayarlar_kullanim_sinirlari_acik = False
             st.rerun()
+
+components.html("""
+<script>
+(function() {
+    function fixTopBar() {
+        const doc = window.parent ? window.parent.document : document;
+        if (!doc || window.parent.innerWidth > 640) return;
+        const bar = doc.querySelector('[class*="st-key-kuantum_ust_bar"]');
+        if (!bar) return;
+
+        bar.style.setProperty("position", "fixed", "important");
+        bar.style.setProperty("top", "2.85rem", "important");
+        bar.style.setProperty("right", "0.35rem", "important");
+        bar.style.setProperty("left", "auto", "important");
+        bar.style.setProperty("width", "auto", "important");
+        bar.style.setProperty("max-width", "calc(100vw - 0.7rem)", "important");
+        bar.style.setProperty("overflow", "visible", "important");
+        bar.style.setProperty("z-index", "100000", "important");
+
+        const buttons = bar.querySelectorAll("button");
+        buttons.forEach(function(btn) {
+            btn.style.setProperty("width", "auto", "important");
+            btn.style.setProperty("min-width", "0", "important");
+            btn.style.setProperty("max-width", "none", "important");
+            btn.style.setProperty("white-space", "nowrap", "important");
+            btn.style.setProperty("overflow", "visible", "important");
+            btn.style.setProperty("text-overflow", "clip", "important");
+            btn.style.setProperty("padding", "0.24rem 0.48rem", "important");
+            btn.style.setProperty("font-size", "0.7rem", "important");
+
+            btn.querySelectorAll("*").forEach(function(el) {
+                el.style.setProperty("width", "auto", "important");
+                el.style.setProperty("min-width", "0", "important");
+                el.style.setProperty("max-width", "none", "important");
+                el.style.setProperty("white-space", "nowrap", "important");
+                el.style.setProperty("overflow", "visible", "important");
+                el.style.setProperty("text-overflow", "clip", "important");
+            });
+        });
+
+        const rect = bar.getBoundingClientRect();
+        if (rect.width > window.parent.innerWidth - 10) {
+            buttons.forEach(function(btn) {
+                btn.style.setProperty("font-size", "0.62rem", "important");
+                btn.style.setProperty("padding", "0.2rem 0.36rem", "important");
+            });
+        }
+    }
+
+    fixTopBar();
+    setTimeout(fixTopBar, 150);
+    setTimeout(fixTopBar, 500);
+    if (window.parent) {
+        window.parent.addEventListener("resize", fixTopBar);
+    }
+})();
+</script>
+""", height=0, width=0)
 
 if st.session_state.ust_paylas_panel_acik:
     paylasim_hedef = aktif_sohbet or (st.session_state.chats[0] if st.session_state.chats else yeni_sohbet_olustur("Kalyora.ai"))
