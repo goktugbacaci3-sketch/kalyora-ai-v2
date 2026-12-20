@@ -1475,6 +1475,84 @@ st.markdown(f"""
         box-sizing: border-box !important;
     }}
 
+    /* Ruh Hali + Okuma Modu: büyütülmüş, ortalanmış ve aralarında dengeli boşluk */
+    div[class*="st-key-kuantum_mod_satiri"] {{
+        width: 100% !important;
+        max-width: 28rem !important;
+        margin: 0.35rem auto 0.45rem auto !important;
+    }}
+    div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 0.85rem !important;
+        width: 100% !important;
+    }}
+    div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+        flex: 0 1 auto !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+    }}
+    div[class*="st-key-kuantum_mod_satiri"] .stButton,
+    div[class*="st-key-kuantum_mod_satiri"] .stSelectbox,
+    div[class*="st-key-kuantum_mod_satiri"] .stButton > button,
+    div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div,
+    div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div > div {{
+        min-height: 3.25rem !important;
+        height: 3.25rem !important;
+        min-width: 9.5rem !important;
+        font-size: 0.96rem !important;
+        font-weight: 700 !important;
+        line-height: 1.1 !important;
+        padding: 0.25rem 0.9rem !important;
+        border-radius: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+    }}
+
+    /* Hızlı komutlar (Kendini Tanıt, Kod Yazdır, Fikir Üret): arama kutusunun altında */
+    div[class*="st-key-kuantum_hizli_komutlar"] {{
+        width: 100% !important;
+        max-width: 50rem !important;
+        margin: 0.35rem auto 0.55rem auto !important;
+    }}
+
+    /* + Araçlar butonu: küçültülmüş ve mesaj kutusunun sol tarafına hizalanmış */
+    div[class*="st-key-kuantum_arti_satiri"] {{
+        width: 100% !important;
+        max-width: 50rem !important;
+        margin: 0.35rem auto 0.15rem auto !important;
+    }}
+    div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] {{
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+    }}
+    div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
+        flex: 0 0 6.4rem !important;
+        width: 6.4rem !important;
+        min-width: 6.4rem !important;
+        max-width: 6.4rem !important;
+    }}
+    div[class*="st-key-kuantum_arti_satiri"] .stButton > button,
+    div[class*="st-key-kuantum_arti_satiri"] div[data-testid="stPopover"] > button {{
+        width: 6.4rem !important;
+        min-width: 6.4rem !important;
+        max-width: 6.4rem !important;
+        min-height: 1.85rem !important;
+        height: 1.85rem !important;
+        padding: 0 0.35rem !important;
+        font-size: 0.76rem !important;
+        border-radius: 9px !important;
+    }}
+
     @media (max-width: 640px) {{
         html, body, [data-testid="stAppViewContainer"], .main {{
             max-width: 100vw !important;
@@ -1500,27 +1578,17 @@ st.markdown(f"""
             margin-bottom: -0.1rem !important;
         }}
 
-        /* Ruh Hali + Okuma Modu: en üste taşınmış, birleşik/yakın, ortalanmış ve büyütülmüş */
         div[class*="st-key-kuantum_mod_satiri"] {{
-            order: -1 !important;
             width: 100% !important;
             max-width: 24.5rem !important;
-            margin: 0.1rem auto 0.25rem auto !important;
+            margin: 0.25rem auto 0.35rem auto !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
-            display: flex !important;
-            flex-direction: row !important;
-            flex-wrap: nowrap !important;
-            justify-content: center !important;
-            align-items: center !important;
-            gap: 0.25rem !important;
-            width: 100% !important;
+            gap: 0.65rem !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            flex: 1 1 50% !important;
-            width: 50% !important;
+            flex: 0 1 calc(50% - 0.35rem) !important;
             min-width: 0 !important;
-            max-width: 50% !important;
             padding: 0 !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] .stButton,
@@ -1531,12 +1599,12 @@ st.markdown(f"""
             width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
-            min-height: 3.1rem !important;
-            height: 3.1rem !important;
+            min-height: 3.15rem !important;
+            height: 3.15rem !important;
             font-size: 0.9rem !important;
             font-weight: 700 !important;
             line-height: 1.05 !important;
-            padding: 0.15rem 0.35rem !important;
+            padding: 0.15rem 0.4rem !important;
             border-radius: 12px !important;
             display: flex !important;
             align-items: center !important;
@@ -1547,7 +1615,6 @@ st.markdown(f"""
             text-overflow: ellipsis !important;
         }}
 
-        /* Sadece mobilde: işaretlenen şablon, favori, bulmaca, istatistik ve dışa aktar butonlarını ana ekrandan kaldır */
         div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+2),
         div[class*="st-key-mobil_gizli_sablon"],
         div[class*="st-key-mobil_gizli_favori"],
@@ -1568,38 +1635,29 @@ st.markdown(f"""
             padding: 0.1rem 0.45rem !important;
         }}
 
-        /* + Araçlar butonu */
         div[class*="st-key-kuantum_arti_satiri"] {{
             width: 100% !important;
             max-width: 24rem !important;
             margin: 0.25rem auto 0.15rem auto !important;
         }}
-        div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] {{
-            display: flex !important;
-            flex-direction: row !important;
-            flex-wrap: nowrap !important;
-            justify-content: flex-start !important;
-            align-items: center !important;
-        }}
         div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
-            flex: 0 0 6.8rem !important;
-            width: 6.8rem !important;
-            min-width: 6.8rem !important;
-            max-width: 6.8rem !important;
+            flex: 0 0 6.2rem !important;
+            width: 6.2rem !important;
+            min-width: 6.2rem !important;
+            max-width: 6.2rem !important;
         }}
         div[class*="st-key-kuantum_arti_satiri"] .stButton > button,
         div[class*="st-key-kuantum_arti_satiri"] div[data-testid="stPopover"] > button {{
-            width: 6.8rem !important;
-            min-width: 6.8rem !important;
-            max-width: 6.8rem !important;
-            min-height: 1.85rem !important;
-            height: 1.85rem !important;
-            padding: 0 0.35rem !important;
-            font-size: 0.76rem !important;
+            width: 6.2rem !important;
+            min-width: 6.2rem !important;
+            max-width: 6.2rem !important;
+            min-height: 1.8rem !important;
+            height: 1.8rem !important;
+            padding: 0 0.3rem !important;
+            font-size: 0.74rem !important;
             border-radius: 9px !important;
         }}
 
-        /* Mesaj yazma kutusu ve sağdaki Gönder (↑) + Mikrofon (🎤) butonları */
         div[class*="st-key-kuantum_tek_kutu"] {{
             width: 100% !important;
             max-width: 24rem !important;
@@ -1910,7 +1968,6 @@ st.markdown(f"""
         justify-content: center !important;
         border-radius: 8px !important;
     }}
-
     div.st-key-kuantum_ad_soyad_btn .stButton > button {{
         min-height: 2.75rem !important;
         height: 2.75rem !important;
@@ -3299,6 +3356,26 @@ else:
                         ucretli_ozellik_uyarisi("Sohbeti Dışa Aktar (.md / .json / .txt)", "Pro")
                         st.rerun()
 
+    secilen_hizli_komut = ""
+    with st.container(key="kuantum_hizli_komutlar"):
+        if aktif_sohbet is None or not aktif_sohbet["messages"]:
+            col1, col2, col3 = st.columns(3, gap="small")
+            with col1:
+                if st.button("👋 Kendini Tanıt", use_container_width=True):
+                    secilen_hizli_komut = "Merhaba, kendini kısaca tanıtır mısın?"
+            with col2:
+                if st.button("💻 Kod Yazdır", use_container_width=True):
+                    secilen_hizli_komut = "Bana Python ile basit ve faydalı bir otomasyon fikri ve kodu yaz."
+            with col3:
+                if st.button("💡 Fikir Üret", use_container_width=True):
+                    secilen_hizli_komut = "Bana günlük hayatı kolaylaştıracak 3 yaratıcı teknoloji fikri ver."
+        else:
+            hk_cols = st.columns(len(HIZLI_KOMUTLAR), gap="small")
+            for idx_hk, (hk_etiket, hk_metin) in enumerate(HIZLI_KOMUTLAR):
+                with hk_cols[idx_hk]:
+                    if st.button(hk_etiket, key=f"quick_cmd_{idx_hk}", use_container_width=True):
+                        secilen_hizli_komut = hk_metin
+
     if st.session_state.favoriler_panel_acik and pro_acik:
         with st.container(border=True):
             fv_bas, fv_kapat = st.columns([8.2, 1.8], gap="small")
@@ -3422,26 +3499,6 @@ else:
             s2.metric("Sen / Kalyora.ai", f"{stats['kullanici_mesaj']} / {stats['asistan_mesaj']}")
             s3.metric("Kelime", stats["kelime_sayisi"])
             s4.metric("Karakter", stats["karakter_sayisi"])
-
-    secilen_hizli_komut = ""
-    with st.container(key="kuantum_hizli_komutlar"):
-        if aktif_sohbet is None or not aktif_sohbet["messages"]:
-            col1, col2, col3 = st.columns(3, gap="small")
-            with col1:
-                if st.button("👋 Kendini Tanıt", use_container_width=True):
-                    secilen_hizli_komut = "Merhaba, kendini kısaca tanıtır mısın?"
-            with col2:
-                if st.button("💻 Kod Yazdır", use_container_width=True):
-                    secilen_hizli_komut = "Bana Python ile basit ve faydalı bir otomasyon fikri ve kodu yaz."
-            with col3:
-                if st.button("💡 Fikir Üret", use_container_width=True):
-                    secilen_hizli_komut = "Bana günlük hayatı kolaylaştıracak 3 yaratıcı teknoloji fikri ver."
-        else:
-            hk_cols = st.columns(len(HIZLI_KOMUTLAR), gap="small")
-            for idx_hk, (hk_etiket, hk_metin) in enumerate(HIZLI_KOMUTLAR):
-                with hk_cols[idx_hk]:
-                    if st.button(hk_etiket, key=f"quick_cmd_{idx_hk}", use_container_width=True):
-                        secilen_hizli_komut = hk_metin
 
     yeniden_uret_sorusu = None
     duzenlenen_mesaj_guncelle = None
