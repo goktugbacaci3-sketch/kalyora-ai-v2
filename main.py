@@ -1547,9 +1547,19 @@ st.markdown(f"""
             text-overflow: ellipsis !important;
         }}
 
-        /* Kırmızı çizgilerle işaretlenen satırdaki şablon/favori/bulmaca/istatistik/dışa aktar alanlarını mobilde gizle */
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+2) {{
+        /* Sadece mobilde: işaretlenen şablon, favori, bulmaca, istatistik ve dışa aktar butonlarını ana ekrandan kaldır */
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+2),
+        div[class*="st-key-mobil_gizli_sablon"],
+        div[class*="st-key-mobil_gizli_favori"],
+        div[class*="st-key-mobil_gizli_bulmaca"],
+        div[class*="st-key-mobil_gizli_istatistik"],
+        div[class*="st-key-mobil_gizli_disa_aktar"] {{
             display: none !important;
+            visibility: hidden !important;
+            height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
             min-height: 2.1rem !important;
@@ -3208,81 +3218,86 @@ else:
             )
             st.session_state.sohbet_arama_metni = arama_girdisi
         with arac_c2:
-            sablon_listesi = list(PROMPT_SABLONLARI.keys())
-            if plus_acik:
-                mevcut_sablon = st.session_state.secili_sablon if st.session_state.secili_sablon in sablon_listesi else "Standart (Şablon Yok)"
-                secilen_sablon = st.selectbox(
-                    "Hazır Şablon",
-                    sablon_listesi,
-                    index=sablon_listesi.index(mevcut_sablon),
-                    label_visibility="collapsed",
-                    key="aktif_sablon_secici_pro"
-                )
-                st.session_state.secili_sablon = secilen_sablon
-            else:
-                st.session_state.secili_sablon = "Standart (Şablon Yok)"
-                if st.button("🔒 Şablon", key="locked_template_btn", help="Hazır Şablon Seçici (Plus+)", use_container_width=True):
-                    ucretli_ozellik_uyarisi("Hazır Şablon Seçici", "Plus")
-                    st.rerun()
-        with arac_c3:
-            fav_etiket = f"🔖 ({len(favori_kayitlari)})" if pro_acik else "🔒🔖"
-            fav_yardim = f"Mesaj Yer İmleri / Favoriler ({len(favori_kayitlari)}) — Pro+" if pro_acik else "Mesaj Yer İmleri (Favoriler) — Kalyora Pro planına özel (Kilitli)"
-            if st.button(fav_etiket, key="toggle_bookmarks_btn", help=fav_yardim, use_container_width=True):
-                if pro_acik:
-                    st.session_state.favoriler_panel_acik = not st.session_state.favoriler_panel_acik
-                else:
-                    ucretli_ozellik_uyarisi("Mesaj Yer İmi (Favoriler)", "Pro")
-                st.rerun()
-        with arac_c4:
-            bulmaca_etiket = "🧩" if plus_acik else "🔒🧩"
-            bulmaca_yardim = "Günlük Mini Bulmaca / Bilmaca (Plus+)" if plus_acik else "Günlük Mini Bulmaca / Bilmaca — Plus planına özel (Kilitli)"
-            if st.button(bulmaca_etiket, key="toggle_puzzle_btn", help=bulmaca_yardim, use_container_width=True):
+            with st.container(key="mobil_gizli_sablon"):
+                sablon_listesi = list(PROMPT_SABLONLARI.keys())
                 if plus_acik:
-                    st.session_state.bulmaca_panel_acik = not st.session_state.bulmaca_panel_acik
-                    st.session_state.bulmaca_sonuc = None
-                    st.session_state.bulmaca_ipucu_acik = False
+                    mevcut_sablon = st.session_state.secili_sablon if st.session_state.secili_sablon in sablon_listesi else "Standart (Şablon Yok)"
+                    secilen_sablon = st.selectbox(
+                        "Hazır Şablon",
+                        sablon_listesi,
+                        index=sablon_listesi.index(mevcut_sablon),
+                        label_visibility="collapsed",
+                        key="aktif_sablon_secici_pro"
+                    )
+                    st.session_state.secili_sablon = secilen_sablon
                 else:
-                    ucretli_ozellik_uyarisi("Günlük Mini Bulmaca / Bilmaca", "Plus")
-                st.rerun()
-        with arac_c5:
-            if st.button("📊", key="toggle_stats_btn", help="Sohbet İstatistikleri", use_container_width=True):
-                st.session_state.istatistik_panel_acik = not st.session_state.istatistik_panel_acik
-                st.rerun()
-        with arac_c6:
-            if pro_acik:
-                with st.popover("📤", help="Sohbeti Dışa Aktar (.md / .json / .txt)", use_container_width=True):
-                    if aktif_sohbet is not None:
-                        st.caption("Sohbeti Dışa Aktar (Pro+)")
-                        st.download_button(
-                            "📝 Markdown (.md)",
-                            data=sohbeti_markdown_cevir(aktif_sohbet),
-                            file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.md",
-                            mime="text/markdown",
-                            key="main_dl_md",
-                            use_container_width=True
-                        )
-                        st.download_button(
-                            "📦 JSON (.json)",
-                            data=sohbeti_json_cevir(aktif_sohbet),
-                            file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.json",
-                            mime="application/json",
-                            key="main_dl_json",
-                            use_container_width=True
-                        )
-                        st.download_button(
-                            "📄 Metin (.txt)",
-                            data=sohbeti_metne_cevir(aktif_sohbet),
-                            file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.txt",
-                            mime="text/plain",
-                            key="main_dl_txt",
-                            use_container_width=True
-                        )
+                    st.session_state.secili_sablon = "Standart (Şablon Yok)"
+                    if st.button("🔒 Şablon", key="locked_template_btn", help="Hazır Şablon Seçici (Plus+)", use_container_width=True):
+                        ucretli_ozellik_uyarisi("Hazır Şablon Seçici", "Plus")
+                        st.rerun()
+        with arac_c3:
+            with st.container(key="mobil_gizli_favori"):
+                fav_etiket = f"🔖 ({len(favori_kayitlari)})" if pro_acik else "🔒🔖"
+                fav_yardim = f"Mesaj Yer İmleri / Favoriler ({len(favori_kayitlari)}) — Pro+" if pro_acik else "Mesaj Yer İmleri (Favoriler) — Kalyora Pro planına özel (Kilitli)"
+                if st.button(fav_etiket, key="toggle_bookmarks_btn", help=fav_yardim, use_container_width=True):
+                    if pro_acik:
+                        st.session_state.favoriler_panel_acik = not st.session_state.favoriler_panel_acik
                     else:
-                        st.caption("Dışa aktarmak için sol menüden bir sohbet seç.")
-            else:
-                if st.button("🔒📤", key="locked_export_btn", help="Sohbeti Dışa Aktar (Pro+ — Kilitli)", use_container_width=True):
-                    ucretli_ozellik_uyarisi("Sohbeti Dışa Aktar (.md / .json / .txt)", "Pro")
+                        ucretli_ozellik_uyarisi("Mesaj Yer İmi (Favoriler)", "Pro")
                     st.rerun()
+        with arac_c4:
+            with st.container(key="mobil_gizli_bulmaca"):
+                bulmaca_etiket = "🧩" if plus_acik else "🔒🧩"
+                bulmaca_yardim = "Günlük Mini Bulmaca / Bilmaca (Plus+)" if plus_acik else "Günlük Mini Bulmaca / Bilmaca — Plus planına özel (Kilitli)"
+                if st.button(bulmaca_etiket, key="toggle_puzzle_btn", help=bulmaca_yardim, use_container_width=True):
+                    if plus_acik:
+                        st.session_state.bulmaca_panel_acik = not st.session_state.bulmaca_panel_acik
+                        st.session_state.bulmaca_sonuc = None
+                        st.session_state.bulmaca_ipucu_acik = False
+                    else:
+                        ucretli_ozellik_uyarisi("Günlük Mini Bulmaca / Bilmaca", "Plus")
+                    st.rerun()
+        with arac_c5:
+            with st.container(key="mobil_gizli_istatistik"):
+                if st.button("📊", key="toggle_stats_btn", help="Sohbet İstatistikleri", use_container_width=True):
+                    st.session_state.istatistik_panel_acik = not st.session_state.istatistik_panel_acik
+                    st.rerun()
+        with arac_c6:
+            with st.container(key="mobil_gizli_disa_aktar"):
+                if pro_acik:
+                    with st.popover("📤", help="Sohbeti Dışa Aktar (.md / .json / .txt)", use_container_width=True):
+                        if aktif_sohbet is not None:
+                            st.caption("Sohbeti Dışa Aktar (Pro+)")
+                            st.download_button(
+                                "📝 Markdown (.md)",
+                                data=sohbeti_markdown_cevir(aktif_sohbet),
+                                file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.md",
+                                mime="text/markdown",
+                                key="main_dl_md",
+                                use_container_width=True
+                            )
+                            st.download_button(
+                                "📦 JSON (.json)",
+                                data=sohbeti_json_cevir(aktif_sohbet),
+                                file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.json",
+                                mime="application/json",
+                                key="main_dl_json",
+                                use_container_width=True
+                            )
+                            st.download_button(
+                                "📄 Metin (.txt)",
+                                data=sohbeti_metne_cevir(aktif_sohbet),
+                                file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.txt",
+                                mime="text/plain",
+                                key="main_dl_txt",
+                                use_container_width=True
+                            )
+                        else:
+                            st.caption("Dışa aktarmak için sol menüden bir sohbet seç.")
+                else:
+                    if st.button("🔒📤", key="locked_export_btn", help="Sohbeti Dışa Aktar (Pro+ — Kilitli)", use_container_width=True):
+                        ucretli_ozellik_uyarisi("Sohbeti Dışa Aktar (.md / .json / .txt)", "Pro")
+                        st.rerun()
 
     if st.session_state.favoriler_panel_acik and pro_acik:
         with st.container(border=True):
