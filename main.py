@@ -1605,7 +1605,7 @@ st.markdown(f"""
             overscroll-behavior-y: none !important;
         }}
         .main .block-container {{
-            padding-top: 4.8rem !important;
+            padding-top: 5.1rem !important;
             padding-bottom: 1.25rem !important;
             padding-left: 0.45rem !important;
             padding-right: 0.45rem !important;
@@ -1613,15 +1613,15 @@ st.markdown(f"""
             min-height: auto !important;
             display: block !important;
         }}
-        /* Üstte sadece Paylaş ve Planlar & Pro butonları */
+        /* Üstte sadece Paylaş ve Planlar & Pro butonları — sağdan taşmayacak şekilde hizalı */
         div[class*="st-key-kuantum_ust_bar"] {{
             position: fixed !important;
-            top: 4.35rem !important;
-            right: 0.4rem !important;
+            top: 4.5rem !important;
+            right: 0.35rem !important;
             left: auto !important;
             z-index: 100000 !important;
             width: auto !important;
-            max-width: calc(100vw - 0.8rem) !important;
+            max-width: calc(100vw - 0.7rem) !important;
             margin: 0 !important;
             padding: 0 !important;
             background: transparent !important;
@@ -1630,19 +1630,32 @@ st.markdown(f"""
             backdrop-filter: none !important;
             overflow: visible !important;
         }}
+        div[class*="st-key-kuantum_ust_bar"] > div,
+        div[class*="st-key-kuantum_ust_bar"] > div > div {{
+            width: auto !important;
+            max-width: calc(100vw - 0.7rem) !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] {{
-            display: flex !important;
+            display: inline-flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
             align-items: center !important;
             justify-content: flex-end !important;
             gap: 0.25rem !important;
             width: auto !important;
-            max-width: calc(100vw - 0.8rem) !important;
+            max-width: calc(100vw - 0.7rem) !important;
+            margin: 0 !important;
+            padding: 0 !important;
             overflow: visible !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
             display: none !important;
+            width: 0 !important;
+            flex: 0 0 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2),
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(3) {{
@@ -1651,8 +1664,11 @@ st.markdown(f"""
             min-width: 0 !important;
             max-width: none !important;
             padding: 0 !important;
+            margin: 0 !important;
             overflow: visible !important;
         }}
+        div[class*="st-key-kuantum_ust_bar"] .stButton,
+        div[class*="st-key-kuantum_ust_bar"] .stButton > button,
         div[class*="st-key-kuantum_ust_bar"] button,
         div[class*="st-key-kuantum_ust_bar"] button * {{
             white-space: nowrap !important;
@@ -1665,11 +1681,12 @@ st.markdown(f"""
             word-break: normal !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] button {{
-            min-height: 1.9rem !important;
+            min-height: 1.8rem !important;
             height: auto !important;
-            padding: 0.2rem 0.42rem !important;
-            font-size: 0.68rem !important;
+            padding: 0.18rem 0.36rem !important;
+            font-size: 0.62rem !important;
             line-height: 1.15 !important;
+            border-radius: 7px !important;
         }}
         .main .block-container h1 {{
             margin-top: 0.1rem !important;
@@ -2877,11 +2894,11 @@ components.html("""
         if (!bar) return;
 
         bar.style.setProperty("position", "fixed", "important");
-        bar.style.setProperty("top", "4.35rem", "important");
-        bar.style.setProperty("right", "0.4rem", "important");
+        bar.style.setProperty("top", "4.5rem", "important");
+        bar.style.setProperty("right", "0.35rem", "important");
         bar.style.setProperty("left", "auto", "important");
         bar.style.setProperty("width", "auto", "important");
-        bar.style.setProperty("max-width", "calc(100vw - 0.8rem)", "important");
+        bar.style.setProperty("max-width", "calc(100vw - 0.7rem)", "important");
         bar.style.setProperty("overflow", "visible", "important");
         bar.style.setProperty("z-index", "100000", "important");
 
@@ -2893,8 +2910,8 @@ components.html("""
             btn.style.setProperty("white-space", "nowrap", "important");
             btn.style.setProperty("overflow", "visible", "important");
             btn.style.setProperty("text-overflow", "clip", "important");
-            btn.style.setProperty("padding", "0.2rem 0.42rem", "important");
-            btn.style.setProperty("font-size", "0.68rem", "important");
+            btn.style.setProperty("padding", "0.18rem 0.36rem", "important");
+            btn.style.setProperty("font-size", "0.62rem", "important");
 
             btn.querySelectorAll("*").forEach(function(el) {
                 el.style.setProperty("width", "auto", "important");
@@ -2906,18 +2923,22 @@ components.html("""
             });
         });
 
-        const maxAllowed = window.parent.innerWidth - 14;
-        if (bar.getBoundingClientRect().width > maxAllowed) {
+        let totalBtnWidth = 4;
+        buttons.forEach(function(btn) {
+            totalBtnWidth += btn.getBoundingClientRect().width;
+        });
+        const maxAllowed = window.parent.innerWidth - 12;
+        if (totalBtnWidth > maxAllowed) {
             buttons.forEach(function(btn) {
-                btn.style.setProperty("font-size", "0.6rem", "important");
-                btn.style.setProperty("padding", "0.18rem 0.32rem", "important");
+                btn.style.setProperty("font-size", "0.56rem", "important");
+                btn.style.setProperty("padding", "0.16rem 0.28rem", "important");
             });
         }
     }
 
     fixTopBar();
-    setTimeout(fixTopBar, 150);
-    setTimeout(fixTopBar, 500);
+    setTimeout(fixTopBar, 120);
+    setTimeout(fixTopBar, 400);
     if (window.parent) {
         window.parent.addEventListener("resize", fixTopBar);
     }
