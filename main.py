@@ -1487,20 +1487,25 @@ st.markdown(f"""
             max-width: 100% !important;
             box-sizing: border-box !important;
         }}
+        .main .block-container > div > div[data-testid="stVerticalBlock"] {{
+            display: flex !important;
+            flex-direction: column !important;
+        }}
         .main .block-container h1 {{
-            margin-top: -0.35rem !important;
-            font-size: 2rem !important;
+            margin-top: -0.2rem !important;
+            font-size: 1.85rem !important;
         }}
         .main .block-container > div > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"]:has(.stProgress) {{
             margin-top: -0.2rem !important;
             margin-bottom: -0.1rem !important;
         }}
 
-        /* 1) Ruh Hali Modu & Okuma Modu: büyütülmüş, ortalanmış ve ortada 2 boşluk payı */
+        /* Ruh Hali + Okuma Modu: en üste taşınmış, birleşik/yakın, ortalanmış ve büyütülmüş */
         div[class*="st-key-kuantum_mod_satiri"] {{
+            order: -1 !important;
             width: 100% !important;
-            max-width: 25rem !important;
-            margin: 0.22rem auto !important;
+            max-width: 24.5rem !important;
+            margin: 0.1rem auto 0.25rem auto !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
@@ -1508,14 +1513,14 @@ st.markdown(f"""
             flex-wrap: nowrap !important;
             justify-content: center !important;
             align-items: center !important;
-            gap: 0.9rem !important;
+            gap: 0.25rem !important;
             width: 100% !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            flex: 0 1 calc(46% - 0.45rem) !important;
-            width: calc(46% - 0.45rem) !important;
+            flex: 1 1 50% !important;
+            width: 50% !important;
             min-width: 0 !important;
-            max-width: calc(46% - 0.45rem) !important;
+            max-width: 50% !important;
             padding: 0 !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] .stButton,
@@ -1526,13 +1531,13 @@ st.markdown(f"""
             width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
-            min-height: 2.95rem !important;
-            height: 2.95rem !important;
-            font-size: 0.86rem !important;
+            min-height: 3.1rem !important;
+            height: 3.1rem !important;
+            font-size: 0.9rem !important;
             font-weight: 700 !important;
             line-height: 1.05 !important;
             padding: 0.15rem 0.35rem !important;
-            border-radius: 13px !important;
+            border-radius: 12px !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -1542,7 +1547,7 @@ st.markdown(f"""
             text-overflow: ellipsis !important;
         }}
 
-        /* Kırmızı ile işaretlenen şablon/favori/bulmaca/istatistik/dışa aktar alanlarını mobilde gizle */
+        /* Kırmızı çizgilerle işaretlenen satırdaki şablon/favori/bulmaca/istatistik/dışa aktar alanlarını mobilde gizle */
         div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+2) {{
             display: none !important;
         }}
@@ -1553,7 +1558,7 @@ st.markdown(f"""
             padding: 0.1rem 0.45rem !important;
         }}
 
-        /* 2) + Araçlar butonu: biraz küçültülmüş ve sol/yukarı hizada */
+        /* + Araçlar butonu */
         div[class*="st-key-kuantum_arti_satiri"] {{
             width: 100% !important;
             max-width: 24rem !important;
@@ -1584,7 +1589,7 @@ st.markdown(f"""
             border-radius: 9px !important;
         }}
 
-        /* 3) Mesaj yazma kutusu ve sağdaki Gönder (↑) + Mikrofon (🎤) butonları */
+        /* Mesaj yazma kutusu ve sağdaki Gönder (↑) + Mikrofon (🎤) butonları */
         div[class*="st-key-kuantum_tek_kutu"] {{
             width: 100% !important;
             max-width: 24rem !important;
