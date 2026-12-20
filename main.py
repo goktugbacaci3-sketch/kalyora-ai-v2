@@ -1599,24 +1599,62 @@ st.markdown(f"""
         html, body, [data-testid="stAppViewContainer"], .main {{
             max-width: 100vw !important;
             overflow-x: hidden !important;
-            overflow-y: clip !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch !important;
             overscroll-behavior: none !important;
             overscroll-behavior-y: none !important;
-            touch-action: pan-x !important;
         }}
         .main .block-container {{
-            padding-top: 0.05rem !important;
-            padding-bottom: 0.25rem !important;
+            padding-top: 0.15rem !important;
+            padding-bottom: 1.25rem !important;
             padding-left: 0.45rem !important;
             padding-right: 0.45rem !important;
             max-width: 100% !important;
-            min-height: 100dvh !important;
+            min-height: auto !important;
+            display: block !important;
+        }}
+        /* Sağ üstteki Paylaş & Planlar barını üstte sabit/üst hizada tut ve kaydırmada aşağı esnemesini engelle */
+        div[class*="st-key-kuantum_ust_bar"] {{
+            position: sticky !important;
+            top: 0.1rem !important;
+            z-index: 90 !important;
+            transform: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-top: 0 !important;
+            margin-bottom: 0.3rem !important;
+            padding-top: 0.1rem !important;
+            padding-bottom: 0.1rem !important;
+        }}
+        div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
-            flex-direction: column !important;
-            justify-content: center !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            gap: 0.35rem !important;
+            width: 100% !important;
+        }}
+        div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }}
+        div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2),
+        div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(3) {{
+            flex: 0 0 auto !important;
+            width: auto !important;
+        }}
+        div[class*="st-key-kuantum_ust_bar"] .stButton > button {{
+            min-height: 2.35rem !important;
+            height: auto !important;
+            padding: 0.3rem 0.65rem !important;
+            font-size: 0.8rem !important;
+            white-space: nowrap !important;
+            overflow-wrap: normal !important;
+            word-break: normal !important;
         }}
         .main .block-container h1 {{
-            margin-top: -0.2rem !important;
+            margin-top: 0.15rem !important;
             font-size: 1.85rem !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] {{
@@ -1646,7 +1684,7 @@ st.markdown(f"""
             overflow: hidden !important;
         }}
 
-        /* İşaretlenen alan: tam genişlik, kesilmesiz ve net görünür arama kutusu */
+        /* İşaretlenen alan: tam genişlik ve kesilmesiz arama kutusu */
         div[class*="st-key-kuantum_arac_satiri"],
         div[class*="st-key-kuantum_arac_satiri"] > div,
         div[class*="st-key-kuantum_arac_satiri"] > div > div,
@@ -1671,10 +1709,10 @@ st.markdown(f"""
             width: 100% !important;
             min-width: 100% !important;
             max-width: 100% !important;
-            font-size: 0.96rem !important;
+            font-size: 0.95rem !important;
             line-height: 1.35 !important;
-            padding: 0.5rem 0.85rem !important;
-            white-space: normal !important;
+            padding: 0.45rem 0.8rem !important;
+            white-space: nowrap !important;
             text-overflow: clip !important;
             overflow: visible !important;
         }}
