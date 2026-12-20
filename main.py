@@ -27,6 +27,7 @@ st.set_page_config(
     layout="centered",
     initial_sidebar_state="expanded"
 )
+st.markdown('<meta name="google-site-verification" content="zwOcLi3VoDDYIuWTgh5hBt83U2AFjHdd1ysZgXWpqTw" />', unsafe_allow_html=True)
 
 VERI_DOSYASI = "kalyora_sohbetler.json"
 GERI_BILDIRIM_DOSYASI = "geri_bildirimler.json"
