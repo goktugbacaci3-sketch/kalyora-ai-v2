@@ -1613,7 +1613,7 @@ st.markdown(f"""
             min-height: auto !important;
             display: block !important;
         }}
-        /* Üstte sadece Paylaş ve Planlar & Pro butonları (çerçeve/kutu yok) */
+        /* Üstte sadece Paylaş ve Planlar & Pro butonları (taşmadan ve kesilmeden) */
         div[class*="st-key-kuantum_ust_bar"] {{
             position: fixed !important;
             top: 3.2rem !important;
@@ -1629,6 +1629,7 @@ st.markdown(f"""
             border: none !important;
             box-shadow: none !important;
             backdrop-filter: none !important;
+            overflow: visible !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
@@ -1638,14 +1639,16 @@ st.markdown(f"""
             justify-content: flex-end !important;
             gap: 0.4rem !important;
             width: 100% !important;
+            max-width: 100% !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
             display: none !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2),
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(3) {{
-            flex: 0 1 auto !important;
+            flex: 0 0 auto !important;
             width: auto !important;
+            min-width: 0 !important;
             position: static !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] .stButton,
@@ -1653,13 +1656,17 @@ st.markdown(f"""
         div[class*="st-key-kuantum_ust_bar"] .stButton > button p,
         div[class*="st-key-kuantum_ust_bar"] .stButton > button div {{
             position: static !important;
-            min-height: 2.15rem !important;
+            min-height: 2.1rem !important;
             height: auto !important;
             width: auto !important;
-            padding: 0.28rem 0.65rem !important;
-            font-size: 0.8rem !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            padding: 0.28rem 0.6rem !important;
+            font-size: 0.78rem !important;
             line-height: 1.2 !important;
             white-space: nowrap !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
             overflow-wrap: normal !important;
             word-break: normal !important;
         }}
