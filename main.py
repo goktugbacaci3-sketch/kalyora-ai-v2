@@ -1614,15 +1614,24 @@ st.markdown(f"""
             display: block !important;
         }}
         /* Üstte sadece Paylaş ve Planlar & Pro butonları (taşmadan ve kesilmeden) */
+        div[class*="st-key-kuantum_ust_bar"],
+        div[class*="st-key-kuantum_ust_bar"] > div,
+        div[class*="st-key-kuantum_ust_bar"] > div > div,
+        div[class*="st-key-kuantum_ust_bar"] [data-testid="stElementContainer"] {{
+            position: static !important;
+            width: auto !important;
+            max-width: none !important;
+            overflow: visible !important;
+        }}
         div[class*="st-key-kuantum_ust_bar"] {{
             position: fixed !important;
             top: 3.2rem !important;
-            left: 0.45rem !important;
-            right: 0.45rem !important;
+            left: 0.35rem !important;
+            right: 0.35rem !important;
             z-index: 100000 !important;
             transform: none !important;
             width: auto !important;
-            max-width: calc(100vw - 0.9rem) !important;
+            max-width: calc(100vw - 0.7rem) !important;
             margin: 0 !important;
             padding: 0 !important;
             background: transparent !important;
@@ -1637,9 +1646,10 @@ st.markdown(f"""
             flex-wrap: nowrap !important;
             align-items: center !important;
             justify-content: flex-end !important;
-            gap: 0.4rem !important;
+            gap: 0.32rem !important;
             width: 100% !important;
             max-width: 100% !important;
+            overflow: visible !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
             display: none !important;
@@ -1649,20 +1659,23 @@ st.markdown(f"""
             flex: 0 0 auto !important;
             width: auto !important;
             min-width: 0 !important;
+            max-width: none !important;
             position: static !important;
+            overflow: visible !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] .stButton,
         div[class*="st-key-kuantum_ust_bar"] .stButton > button,
         div[class*="st-key-kuantum_ust_bar"] .stButton > button p,
-        div[class*="st-key-kuantum_ust_bar"] .stButton > button div {{
+        div[class*="st-key-kuantum_ust_bar"] .stButton > button div,
+        div[class*="st-key-kuantum_ust_bar"] .stButton > button span {{
             position: static !important;
-            min-height: 2.1rem !important;
+            min-height: 2.05rem !important;
             height: auto !important;
             width: auto !important;
             min-width: 0 !important;
             max-width: none !important;
-            padding: 0.28rem 0.6rem !important;
-            font-size: 0.78rem !important;
+            padding: 0.25rem 0.45rem !important;
+            font-size: 0.72rem !important;
             line-height: 1.2 !important;
             white-space: nowrap !important;
             overflow: visible !important;
