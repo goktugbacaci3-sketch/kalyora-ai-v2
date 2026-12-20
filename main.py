@@ -1605,7 +1605,7 @@ st.markdown(f"""
             overscroll-behavior-y: none !important;
         }}
         .main .block-container {{
-            padding-top: 0.15rem !important;
+            padding-top: 3.15rem !important;
             padding-bottom: 1.25rem !important;
             padding-left: 0.45rem !important;
             padding-right: 0.45rem !important;
@@ -1613,18 +1613,19 @@ st.markdown(f"""
             min-height: auto !important;
             display: block !important;
         }}
-        /* Sağ üstteki Paylaş & Planlar barını üstte sabit/üst hizada tut ve kaydırmada aşağı esnemesini engelle */
+        /* Sağ üstteki Paylaş & Planlar barını tam üstte sabitle */
         div[class*="st-key-kuantum_ust_bar"] {{
-            position: sticky !important;
-            top: 0.1rem !important;
-            z-index: 90 !important;
+            position: fixed !important;
+            top: 0.25rem !important;
+            left: 0.45rem !important;
+            right: 0.45rem !important;
+            z-index: 999 !important;
             transform: none !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            margin-top: 0 !important;
-            margin-bottom: 0.3rem !important;
-            padding-top: 0.1rem !important;
-            padding-bottom: 0.1rem !important;
+            width: auto !important;
+            max-width: calc(100vw - 0.9rem) !important;
+            margin: 0 !important;
+            padding: 0.1rem 0 !important;
+            background: transparent !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
@@ -1645,16 +1646,16 @@ st.markdown(f"""
             width: auto !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] .stButton > button {{
-            min-height: 2.35rem !important;
+            min-height: 2.25rem !important;
             height: auto !important;
-            padding: 0.3rem 0.65rem !important;
+            padding: 0.28rem 0.65rem !important;
             font-size: 0.8rem !important;
             white-space: nowrap !important;
             overflow-wrap: normal !important;
             word-break: normal !important;
         }}
         .main .block-container h1 {{
-            margin-top: 0.15rem !important;
+            margin-top: 0.1rem !important;
             font-size: 1.85rem !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] {{
@@ -1684,13 +1685,13 @@ st.markdown(f"""
             overflow: hidden !important;
         }}
 
-        /* İşaretlenen alan: tam genişlik ve kesilmesiz arama kutusu */
+        /* Sohbette kelime ara kutusu: tam genişlik ve kesilmesiz */
         div[class*="st-key-kuantum_arac_satiri"],
         div[class*="st-key-kuantum_arac_satiri"] > div,
         div[class*="st-key-kuantum_arac_satiri"] > div > div,
         div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"],
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"],
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] > div,
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child,
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child > div,
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput,
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div,
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div {{
@@ -1701,15 +1702,16 @@ st.markdown(f"""
             max-width: 100% !important;
             margin-left: 0 !important;
             margin-right: 0 !important;
+            overflow: visible !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
             display: block !important;
             min-height: 2.85rem !important;
             height: 2.85rem !important;
             width: 100% !important;
-            min-width: 100% !important;
+            min-width: 12rem !important;
             max-width: 100% !important;
-            font-size: 0.95rem !important;
+            font-size: 0.94rem !important;
             line-height: 1.35 !important;
             padding: 0.45rem 0.8rem !important;
             white-space: nowrap !important;
