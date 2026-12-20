@@ -1605,7 +1605,7 @@ st.markdown(f"""
             overscroll-behavior-y: none !important;
         }}
         .main .block-container {{
-            padding-top: 3.3rem !important;
+            padding-top: 4.8rem !important;
             padding-bottom: 1.25rem !important;
             padding-left: 0.45rem !important;
             padding-right: 0.45rem !important;
@@ -1616,12 +1616,12 @@ st.markdown(f"""
         /* Üstte sadece Paylaş ve Planlar & Pro butonları */
         div[class*="st-key-kuantum_ust_bar"] {{
             position: fixed !important;
-            top: 2.85rem !important;
-            right: 0.35rem !important;
+            top: 4.35rem !important;
+            right: 0.4rem !important;
             left: auto !important;
             z-index: 100000 !important;
             width: auto !important;
-            max-width: calc(100vw - 0.7rem) !important;
+            max-width: calc(100vw - 0.8rem) !important;
             margin: 0 !important;
             padding: 0 !important;
             background: transparent !important;
@@ -1636,9 +1636,9 @@ st.markdown(f"""
             flex-wrap: nowrap !important;
             align-items: center !important;
             justify-content: flex-end !important;
-            gap: 0.3rem !important;
+            gap: 0.25rem !important;
             width: auto !important;
-            max-width: 100% !important;
+            max-width: calc(100vw - 0.8rem) !important;
             overflow: visible !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
@@ -1646,7 +1646,7 @@ st.markdown(f"""
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2),
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(3) {{
-            flex: 0 0 auto !important;
+            flex: 0 1 auto !important;
             width: auto !important;
             min-width: 0 !important;
             max-width: none !important;
@@ -1665,10 +1665,10 @@ st.markdown(f"""
             word-break: normal !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] button {{
-            min-height: 2rem !important;
+            min-height: 1.9rem !important;
             height: auto !important;
-            padding: 0.25rem 0.5rem !important;
-            font-size: 0.72rem !important;
+            padding: 0.2rem 0.42rem !important;
+            font-size: 0.68rem !important;
             line-height: 1.15 !important;
         }}
         .main .block-container h1 {{
@@ -2877,11 +2877,11 @@ components.html("""
         if (!bar) return;
 
         bar.style.setProperty("position", "fixed", "important");
-        bar.style.setProperty("top", "2.85rem", "important");
-        bar.style.setProperty("right", "0.35rem", "important");
+        bar.style.setProperty("top", "4.35rem", "important");
+        bar.style.setProperty("right", "0.4rem", "important");
         bar.style.setProperty("left", "auto", "important");
         bar.style.setProperty("width", "auto", "important");
-        bar.style.setProperty("max-width", "calc(100vw - 0.7rem)", "important");
+        bar.style.setProperty("max-width", "calc(100vw - 0.8rem)", "important");
         bar.style.setProperty("overflow", "visible", "important");
         bar.style.setProperty("z-index", "100000", "important");
 
@@ -2893,8 +2893,8 @@ components.html("""
             btn.style.setProperty("white-space", "nowrap", "important");
             btn.style.setProperty("overflow", "visible", "important");
             btn.style.setProperty("text-overflow", "clip", "important");
-            btn.style.setProperty("padding", "0.24rem 0.48rem", "important");
-            btn.style.setProperty("font-size", "0.7rem", "important");
+            btn.style.setProperty("padding", "0.2rem 0.42rem", "important");
+            btn.style.setProperty("font-size", "0.68rem", "important");
 
             btn.querySelectorAll("*").forEach(function(el) {
                 el.style.setProperty("width", "auto", "important");
@@ -2906,11 +2906,11 @@ components.html("""
             });
         });
 
-        const rect = bar.getBoundingClientRect();
-        if (rect.width > window.parent.innerWidth - 10) {
+        const maxAllowed = window.parent.innerWidth - 14;
+        if (bar.getBoundingClientRect().width > maxAllowed) {
             buttons.forEach(function(btn) {
-                btn.style.setProperty("font-size", "0.62rem", "important");
-                btn.style.setProperty("padding", "0.2rem 0.36rem", "important");
+                btn.style.setProperty("font-size", "0.6rem", "important");
+                btn.style.setProperty("padding", "0.18rem 0.32rem", "important");
             });
         }
     }
