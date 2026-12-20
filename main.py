@@ -964,7 +964,7 @@ def baslik_uret(metin: str) -> str:
     temiz = " ".join(metin.strip().split())
     if not temiz:
         return "Yeni Sohbet"
-    return temiz[:44] + ("..." if len(temiz) > 44 else "")
+    return temiz
 
 
 def sohbeti_metne_cevir(sohbet) -> str:
@@ -1037,8 +1037,6 @@ def tekrar_temizle(metin: str) -> str:
             gorulen_govdeler.add(normalize_govde)
         temiz_satirlar.append(s)
     temiz = "\n".join(temiz_satirlar).strip()
-    if len(temiz) > 2500:
-        temiz = temiz[:2500].rstrip() + "..."
     return temiz
 
 
@@ -1075,8 +1073,7 @@ def _ddgs_sorgu_calistir(sorgu: str, max_sonuc: int = 3):
         birlesik = f"{baslik} {ozet}".lower()
         if any(k in birlesik for k in SPAM_KELIMELER):
             continue
-        ozet_kisa = ozet[:180] + ("..." if len(ozet) > 180 else "")
-        satirlar.append(f"- {baslik}: {ozet_kisa} ({kaynak})")
+        satirlar.append(f"- {baslik}: {ozet} ({kaynak})")
         kaynak_listesi.append({"title": baslik or "Kaynak", "url": kaynak})
         if len(satirlar) >= max_sonuc:
             break
@@ -1398,7 +1395,9 @@ def odeme_akisi_bileseni_ciz(key_prefix: str, plan_aktif: bool):
                 )
                 btn_label = "✅ Aktif Plan" if secili_mi else f"{plan['name']} Seç"
                 if st.button(btn_label, key=f"select_plan_{key_prefix}_{plan['id']}", use_container_width=True):
-                    pass
+                    st.session_state.secilen_odeme_plan_id = plan["id"]
+                    st.session_state.odeme_adimi = 1
+                    st.rerun()
 
         if plan_aktif:
             if st.button("Ücretsiz Plana Dön", key=f"downgrade_free_plan_{key_prefix}"):
@@ -1464,41 +1463,51 @@ st.markdown(f"""
     #MainMenu {{visibility: hidden !important;}}
     footer {{visibility: hidden !important;}}
 
+    *, *::before, *::after {{
+        box-sizing: border-box !important;
+        min-width: 0 !important;
+    }}
+
     .main .block-container {{
         padding-top: 0.25rem !important;
         padding-bottom: 1.2rem !important;
-        max-width: 44rem !important;
+        max-width: 50rem !important;
         width: 100% !important;
         margin-left: auto !important;
         margin-right: auto !important;
-        box-sizing: border-box !important;
     }}
 
-    .paint-bolum-cizgi {{
-        border: 0 !important;
-        border-top: 1.5px solid rgba(148, 163, 184, 0.38) !important;
-        margin: 0.45rem 0 0.55rem 0 !important;
-        width: 100% !important;
+    /* Metinlerin ... ile kesilmesini engelle ve alt satıra sar */
+    .stMarkdown, .stMarkdown p, .stMarkdown div, .stMarkdown span,
+    .stButton > button, .stButton > button div, .stButton > button p,
+    .stFormSubmitButton > button, .stFormSubmitButton > button div, .stFormSubmitButton > button p,
+    .stDownloadButton > button, .stDownloadButton > button div, .stDownloadButton > button p,
+    div[data-testid="stPopover"] > button, div[data-testid="stPopover"] > button div, div[data-testid="stPopover"] > button p {{
+        white-space: normal !important;
+        text-overflow: clip !important;
+        overflow: visible !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
     }}
 
-    /* Ruh Hali Modu + Okuma Modu yan yana */
+    /* Ruh Hali + Okuma Modu: tam metin ve alt satıra inebilen düzen */
     div[class*="st-key-kuantum_mod_satiri"] {{
         width: 100% !important;
-        max-width: 24rem !important;
+        max-width: 34rem !important;
         margin: 0.35rem auto 0.45rem auto !important;
     }}
     div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: nowrap !important;
+        flex-wrap: wrap !important;
         justify-content: center !important;
-        align-items: center !important;
+        align-items: stretch !important;
         gap: 0.75rem !important;
         width: 100% !important;
     }}
     div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-        flex: 0 1 calc(50% - 0.38rem) !important;
-        min-width: 0 !important;
+        flex: 1 1 11rem !important;
+        max-width: 100% !important;
         padding: 0 !important;
     }}
     div[class*="st-key-kuantum_mod_satiri"] .stButton,
@@ -1506,101 +1515,79 @@ st.markdown(f"""
     div[class*="st-key-kuantum_mod_satiri"] .stButton > button,
     div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div,
     div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div > div {{
+        min-height: 3.1rem !important;
+        height: auto !important;
         width: 100% !important;
-        min-width: 0 !important;
-        min-height: 2.65rem !important;
-        height: 2.65rem !important;
-        font-size: 0.9rem !important;
+        font-size: 0.94rem !important;
         font-weight: 700 !important;
-        padding: 0.15rem 0.65rem !important;
-        border-radius: 10px !important;
+        line-height: 1.25 !important;
+        padding: 0.45rem 0.75rem !important;
+        border-radius: 12px !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
         text-align: center !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
     }}
 
-    /* Sohbette Kelime Ara kutusu */
-    div[class*="st-key-kuantum_arama_satiri"] {{
-        width: 100% !important;
-        max-width: 24rem !important;
-        margin: 0.35rem 0 0.35rem 0 !important;
-    }}
-    div[class*="st-key-kuantum_arama_satiri"] .stTextInput > div > div > input {{
-        min-height: 2.3rem !important;
-        height: 2.3rem !important;
-        font-size: 0.88rem !important;
-        padding: 0.1rem 0.6rem !important;
-        border-radius: 9px !important;
-    }}
-
-    /* Sohbette Kelime Ara altındaki 3 buton (Kendini..., Kod..., Fikir...) */
+    /* Hızlı komutlar: taşmadan alt satıra inebilen yapı */
     div[class*="st-key-kuantum_hizli_komutlar"] {{
         width: 100% !important;
-        max-width: 22rem !important;
-        margin: 0.25rem 0 0.65rem 0 !important;
+        max-width: 50rem !important;
+        margin: 0.35rem auto 0.55rem auto !important;
     }}
     div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] {{
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        justify-content: flex-start !important;
-        align-items: center !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        align-items: stretch !important;
         gap: 0.4rem !important;
         width: 100% !important;
     }}
     div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-        flex: 1 1 0 !important;
-        min-width: 0 !important;
+        flex: 1 1 7.5rem !important;
+        max-width: 100% !important;
         padding: 0 !important;
     }}
     div[class*="st-key-kuantum_hizli_komutlar"] .stButton > button {{
         width: 100% !important;
-        min-width: 0 !important;
-        min-height: 2.15rem !important;
-        height: 2.15rem !important;
-        padding: 0.1rem 0.35rem !important;
-        font-size: 0.78rem !important;
+        min-height: 2.3rem !important;
+        height: auto !important;
+        padding: 0.35rem 0.55rem !important;
+        font-size: 0.8rem !important;
         font-weight: 700 !important;
-        border-radius: 8px !important;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
+        line-height: 1.25 !important;
+        border-radius: 10px !important;
     }}
 
-    /* Araçlar butonu: sol tarafta ve mesaj kutusunun hemen üstünde */
+    /* + Araçlar butonu: sol tarafta ve metni kesilmeden */
     div[class*="st-key-kuantum_arti_satiri"] {{
         width: 100% !important;
-        max-width: 44rem !important;
+        max-width: 50rem !important;
         margin: 0.35rem auto 0.15rem auto !important;
     }}
     div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] {{
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: nowrap !important;
+        flex-wrap: wrap !important;
         justify-content: flex-start !important;
         align-items: center !important;
     }}
     div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
-        flex: 0 0 6.5rem !important;
-        width: 6.5rem !important;
-        min-width: 6.5rem !important;
-        max-width: 6.5rem !important;
+        flex: 0 1 8.5rem !important;
+        max-width: 100% !important;
     }}
     div[class*="st-key-kuantum_arti_satiri"] .stButton > button,
     div[class*="st-key-kuantum_arti_satiri"] div[data-testid="stPopover"] > button {{
-        width: 6.5rem !important;
+        width: auto !important;
         min-width: 6.5rem !important;
-        max-width: 6.5rem !important;
-        min-height: 1.95rem !important;
-        height: 1.95rem !important;
-        padding: 0 0.4rem !important;
+        max-width: 100% !important;
+        min-height: 2.1rem !important;
+        height: auto !important;
+        padding: 0.25rem 0.65rem !important;
         font-size: 0.78rem !important;
         font-weight: 700 !important;
-        border-radius: 8px !important;
+        border-radius: 9px !important;
     }}
 
     @media (max-width: 640px) {{
@@ -1613,76 +1600,104 @@ st.markdown(f"""
             padding-left: 0.45rem !important;
             padding-right: 0.45rem !important;
             max-width: 100% !important;
-            box-sizing: border-box !important;
         }}
         .main .block-container h1 {{
             margin-top: -0.2rem !important;
             font-size: 1.85rem !important;
         }}
-
         div[class*="st-key-kuantum_mod_satiri"] {{
             width: 100% !important;
-            max-width: 24.5rem !important;
+            max-width: 100% !important;
             margin: 0.3rem auto 0.4rem auto !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
-            gap: 0.65rem !important;
+            flex-wrap: wrap !important;
+            gap: 0.5rem !important;
         }}
-        div[class*="st-key-kuantum_mod_satiri"] .stButton,
-        div[class*="st-key-kuantum_mod_satiri"] .stSelectbox,
-        div[class*="st-key-kuantum_mod_satiri"] .stButton > button,
-        div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div,
-        div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div > div {{
-            min-height: 2.75rem !important;
-            height: 2.75rem !important;
-            font-size: 0.88rem !important;
+        div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+            flex: 1 1 8.5rem !important;
+            max-width: 100% !important;
         }}
-
-        div[class*="st-key-kuantum_arama_satiri"] {{
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+2),
+        div[class*="st-key-mobil_gizli_sablon"],
+        div[class*="st-key-mobil_gizli_favori"],
+        div[class*="st-key-mobil_gizli_bulmaca"],
+        div[class*="st-key-mobil_gizli_istatistik"],
+        div[class*="st-key-mobil_gizli_disa_aktar"] {{
+            display: none !important;
+            visibility: hidden !important;
+            height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] {{
             width: 100% !important;
-            max-width: 24.5rem !important;
-            margin: 0.25rem auto 0.25rem auto !important;
+            max-width: 100% !important;
+            margin: 0.2rem auto 0.25rem auto !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] {{
+            flex-wrap: wrap !important;
+            width: 100% !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
+            flex: 1 1 100% !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
+            min-height: 2.25rem !important;
+            height: auto !important;
+            font-size: 0.86rem !important;
+            padding: 0.25rem 0.6rem !important;
         }}
 
         div[class*="st-key-kuantum_hizli_komutlar"] {{
             width: 100% !important;
-            max-width: 24.5rem !important;
-            margin: 0.2rem auto 0.5rem auto !important;
+            max-width: 100% !important;
+            margin: 0.25rem auto 0.45rem auto !important;
         }}
         div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] {{
+            flex-wrap: wrap !important;
             gap: 0.35rem !important;
         }}
+        div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+            flex: 1 1 6.5rem !important;
+            max-width: 100% !important;
+        }}
         div[class*="st-key-kuantum_hizli_komutlar"] .stButton > button {{
-            min-height: 2.1rem !important;
-            height: 2.1rem !important;
-            font-size: 0.74rem !important;
-            padding: 0.1rem 0.25rem !important;
+            min-height: 2.25rem !important;
+            height: auto !important;
+            padding: 0.3rem 0.45rem !important;
+            font-size: 0.76rem !important;
         }}
 
         div[class*="st-key-kuantum_arti_satiri"] {{
             width: 100% !important;
-            max-width: 24.5rem !important;
+            max-width: 100% !important;
             margin: 0.22rem auto 0.08rem auto !important;
         }}
+        div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] {{
+            flex-wrap: wrap !important;
+            justify-content: flex-start !important;
+            gap: 0.35rem !important;
+            width: 100% !important;
+        }}
         div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
-            flex: 0 0 5.6rem !important;
-            width: 5.6rem !important;
-            min-width: 5.6rem !important;
-            max-width: 5.6rem !important;
+            flex: 0 1 8rem !important;
+            max-width: 100% !important;
         }}
         div[class*="st-key-kuantum_arti_satiri"] .stButton > button,
         div[class*="st-key-kuantum_arti_satiri"] div[data-testid="stPopover"] > button {{
-            width: 5.6rem !important;
-            min-width: 5.6rem !important;
-            max-width: 5.6rem !important;
-            min-height: 1.75rem !important;
-            height: 1.75rem !important;
-            font-size: 0.72rem !important;
+            min-height: 2rem !important;
+            height: auto !important;
+            padding: 0.25rem 0.55rem !important;
+            font-size: 0.74rem !important;
         }}
 
         div[class*="st-key-kuantum_tek_kutu"] {{
             width: 100% !important;
-            max-width: 24.5rem !important;
+            max-width: 100% !important;
             margin: 0.1rem auto 0.2rem auto !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] > div > div[data-testid="stHorizontalBlock"] {{
@@ -1695,19 +1710,16 @@ st.markdown(f"""
         }}
         div[class*="st-key-kuantum_tek_kutu"] > div > div[data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
             flex: 1 1 auto !important;
-            min-width: 0 !important;
+            max-width: 100% !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] > div > div[data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
-            flex: 0 0 2.35rem !important;
-            width: 2.35rem !important;
-            min-width: 2.35rem !important;
-            max-width: 2.35rem !important;
+            flex: 0 0 2.5rem !important;
+            width: 2.5rem !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] div[data-testid="stForm"] {{
             padding: 0.25rem 0.3rem !important;
             border-radius: 12px !important;
             width: 100% !important;
-            box-sizing: border-box !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] div[data-testid="stForm"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
@@ -1719,26 +1731,24 @@ st.markdown(f"""
         }}
         div[class*="st-key-kuantum_tek_kutu"] div[data-testid="stForm"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
             flex: 1 1 auto !important;
-            min-width: 0 !important;
+            max-width: 100% !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] div[data-testid="stForm"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2) {{
-            flex: 0 0 2.15rem !important;
-            width: 2.15rem !important;
-            min-width: 2.15rem !important;
-            max-width: 2.15rem !important;
+            flex: 0 0 2.25rem !important;
+            width: 2.25rem !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] .stTextInput > div > div > input {{
-            min-height: 2.15rem !important;
-            height: 2.15rem !important;
-            font-size: 0.84rem !important;
-            padding: 0.1rem 0.45rem !important;
+            min-height: 2.2rem !important;
+            height: auto !important;
+            font-size: 0.86rem !important;
+            padding: 0.2rem 0.5rem !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] .stFormSubmitButton > button,
         div[class*="st-key-kuantum_tek_kutu"] .stButton > button {{
-            min-height: 2.15rem !important;
-            height: 2.15rem !important;
-            min-width: 2.15rem !important;
-            width: 2.15rem !important;
+            min-height: 2.2rem !important;
+            height: 2.2rem !important;
+            min-width: 2.2rem !important;
+            width: 2.2rem !important;
             padding: 0 !important;
             font-size: 0.9rem !important;
             display: flex !important;
@@ -1749,47 +1759,53 @@ st.markdown(f"""
         }}
     }}
 
+    @media (min-width: 641px) {{
+        .mobil-arac-ayirici,
+        .mobil-arac-ayirici ~ div,
+        .mobil-arac-ayirici ~ .stButton,
+        .mobil-arac-ayirici ~ .stDownloadButton,
+        .mobil-arac-ayirici ~ div[data-testid="stMarkdown"],
+        div[data-testid="stPopoverBody"] .mobil-arac-ayirici,
+        div[data-testid="stPopoverBody"] .mobil-arac-ayirici ~ div,
+        div[data-testid="stPopoverBody"] .mobil-arac-ayirici ~ .stButton,
+        div[data-testid="stPopoverBody"] .mobil-arac-ayirici ~ .stDownloadButton,
+        div[data-testid="stPopoverBody"] > div > div[data-testid="stVerticalBlock"] > div:has(.mobil-arac-ayirici),
+        div[data-testid="stPopoverBody"] > div > div[data-testid="stVerticalBlock"] > div:has(.mobil-arac-ayirici) ~ div {{
+            display: none !important;
+        }}
+    }}
+
     @media (max-width: 640px) and (hover: none), (max-width: 640px) and (pointer: coarse) {{
         section[data-testid="stSidebar"] {{
             max-width: 85vw !important;
             min-width: 0 !important;
-            box-sizing: border-box !important;
         }}
         section[data-testid="stSidebar"] .block-container {{
             padding-left: 0.5rem !important;
             padding-right: 0.5rem !important;
             max-width: 100% !important;
             width: 100% !important;
-            box-sizing: border-box !important;
         }}
         section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {{
-            flex-wrap: nowrap !important;
+            flex-wrap: wrap !important;
             align-items: center !important;
-            gap: 0.25rem !important;
+            gap: 0.3rem !important;
             width: 100% !important;
             max-width: 100% !important;
-            min-width: 0 !important;
         }}
         section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
-            flex: 1 1 auto !important;
-            min-width: 0 !important;
-            max-width: calc(100% - 2.65rem) !important;
-            overflow: hidden !important;
+            flex: 1 1 10rem !important;
+            max-width: 100% !important;
         }}
         section[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:last-child {{
-            flex: 0 0 2.4rem !important;
-            width: 2.4rem !important;
-            min-width: 2.4rem !important;
-            max-width: 2.4rem !important;
+            flex: 0 0 2.5rem !important;
+            width: 2.5rem !important;
         }}
         section[data-testid="stSidebar"] .stButton > button {{
             max-width: 100% !important;
-            min-width: 0 !important;
         }}
         section[data-testid="stSidebar"] div[data-testid="stPopover"] > button {{
-            width: 2.4rem !important;
-            min-width: 2.4rem !important;
-            max-width: 2.4rem !important;
+            width: 2.5rem !important;
             min-height: 2.25rem !important;
             height: 2.25rem !important;
             padding: 0 !important;
@@ -1797,6 +1813,19 @@ st.markdown(f"""
             align-items: center !important;
             justify-content: center !important;
         }}
+
+        section[data-testid="stSidebar"] .stSelectbox,
+        section[data-testid="stSidebar"] .stSelectbox > div,
+        section[data-testid="stSidebar"] .stSelectbox > div > div {{
+            min-height: 2.45rem !important;
+            max-width: 100% !important;
+            touch-action: manipulation !important;
+        }}
+
+        .kuantum-pro-card {{
+            margin-bottom: 0.4rem !important;
+        }}
+
         .kuantum-action-bar [data-testid="stHorizontalBlock"] {{
             flex-wrap: wrap !important;
             gap: 0.25rem !important;
@@ -1834,6 +1863,37 @@ st.markdown(f"""
         width: 0 !important;
         height: 0 !important;
     }}
+
+    @keyframes kuantumSpin {{
+        0% {{ transform: rotate(0deg); }}
+        100% {{ transform: rotate(360deg); }}
+    }}
+    .kuantum-spin-overlay {{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.15rem 1rem;
+        margin-top: 0.5rem;
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(148, 163, 184, 0.32);
+    }}
+    .kuantum-spinner {{
+        width: 40px;
+        height: 40px;
+        border: 4px solid rgba(148, 163, 184, 0.25);
+        border-top: 4px solid #60a5fa;
+        border-radius: 50%;
+        animation: kuantumSpin 0.8s linear infinite;
+        margin-bottom: 0.55rem;
+    }}
+    .kuantum-spin-text {{
+        font-size: 0.88rem;
+        font-weight: 600;
+        opacity: 0.92;
+    }}
     {step_center_css}
 
     div.st-key-kuantum_tek_kutu,
@@ -1841,11 +1901,10 @@ st.markdown(f"""
         margin-left: auto !important;
         margin-right: auto !important;
         width: 100% !important;
-        max-width: 44rem !important;
-        box-sizing: border-box !important;
+        max-width: 50rem !important;
     }}
     div.st-key-kuantum_tek_kutu {{
-        margin-top: 0.25rem !important;
+        margin-top: 0.35rem !important;
         border: none !important;
         box-shadow: none !important;
         background: transparent !important;
@@ -1870,7 +1929,7 @@ st.markdown(f"""
     div.st-key-kuantum_tek_kutu .stTextInput > div > div > input {{
         border-radius: 10px !important;
         min-height: 2.5rem !important;
-        height: 2.5rem !important;
+        height: auto !important;
         width: 100% !important;
         font-size: 0.96rem !important;
     }}
@@ -1878,13 +1937,9 @@ st.markdown(f"""
     div.st-key-kuantum_tek_kutu .stFormSubmitButton > button,
     div.st-key-kuantum_arti_satiri .stButton > button,
     div.st-key-kuantum_arti_satiri div[data-testid="stPopover"] > button {{
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        min-height: 2.5rem !important;
-        height: 2.5rem !important;
-        width: 100% !important;
-        padding: 0 0.5rem !important;
+        min-height: 2.35rem !important;
+        height: auto !important;
+        padding: 0.3rem 0.55rem !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -1906,12 +1961,10 @@ st.markdown(f"""
         gap: 0.35rem !important;
     }}
     section[data-testid="stSidebar"] .stButton > button {{
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
         border-radius: 8px !important;
-        padding: 0.3rem 0.6rem !important;
+        padding: 0.35rem 0.6rem !important;
         min-height: 2.25rem !important;
+        height: auto !important;
         font-size: 0.9rem !important;
         font-weight: 600 !important;
         font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif !important;
@@ -1923,8 +1976,8 @@ st.markdown(f"""
     section[data-testid="stSidebar"] div[data-testid="stPopover"] > button {{
         width: 100% !important;
         min-height: 2.25rem !important;
-        height: 2.25rem !important;
-        padding: 0 !important;
+        height: auto !important;
+        padding: 0.25rem 0.45rem !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -1932,7 +1985,7 @@ st.markdown(f"""
     }}
     div.st-key-kuantum_ad_soyad_btn .stButton > button {{
         min-height: 2.75rem !important;
-        height: 2.75rem !important;
+        height: auto !important;
         padding: 0.45rem 0.75rem !important;
         justify-content: flex-start !important;
         text-align: left !important;
@@ -1972,17 +2025,15 @@ st.markdown(f"""
         font-size: 0.92rem;
         font-weight: 700;
         line-height: 1.25;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }}
     .kuantum-account-sub {{
         font-size: 0.78rem;
         opacity: 0.82;
         line-height: 1.25;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }}
     .kuantum-google-manage-link {{
         display: flex;
@@ -2183,7 +2234,6 @@ st.markdown(f"""
         width: 2.4rem !important;
         font-size: 1.05rem !important;
         line-height: 1 !important;
-        white-space: nowrap !important;
         border-radius: 8px !important;
         display: flex !important;
         align-items: center !important;
@@ -2397,7 +2447,7 @@ with st.sidebar:
             with c_kaydet:
                 if st.button("Kaydet", key=f"rename_save_{cid}", use_container_width=True):
                     if yeni_ad.strip():
-                        sohbet["title"] = yeni_ad.strip()[:45]
+                        sohbet["title"] = yeni_ad.strip()
                         verileri_kaydet()
                     st.session_state.renaming_chat_id = None
                     st.rerun()
@@ -2545,7 +2595,7 @@ with st.sidebar:
                 st.session_state.geri_bildirim_panel_acik = False
                 st.rerun()
 
-    st.caption(f"⚡ KalyoraAI • v6.62 ({aktif_plan_etiketi or 'Ücretsiz'})")
+    st.caption(f"⚡ KalyoraAI • v6.61 ({aktif_plan_etiketi or 'Ücretsiz'})")
 
     hesap_bilgi = st.session_state.account_profile
     ad_soyad_buton_etiket = f"👤 {hesap_bilgi['full_name']}" if hesap_bilgi.get("full_name") else "👤 Ad Soyad"
@@ -2725,9 +2775,8 @@ if st.session_state.get("okuma_modu_aktif", True):
         </style>
     """, unsafe_allow_html=True)
 
-# 1. ÜST SATIR: PAYLAŞ ve PLANLAR VE PRO
 with st.container(key="kuantum_ust_bar"):
-    top_left_spacer, top_share_col, top_right_pro = st.columns([4.6, 2.1, 3.3], gap="small")
+    top_left_spacer, top_share_col, top_right_pro = st.columns([4.4, 2.2, 3.4], gap="small")
     with top_share_col:
         if st.button("🔗 Paylaş", key="top_right_share_btn", use_container_width=True):
             st.session_state.ust_paylas_panel_acik = not st.session_state.ust_paylas_panel_acik
@@ -2735,7 +2784,7 @@ with st.container(key="kuantum_ust_bar"):
             st.rerun()
 
     with top_right_pro:
-        ust_buton_yazi = f"👑 Kalyora {aktif_plan_etiketi} Aktif" if plan_aktif else "👑 Planlar ve Pro"
+        ust_buton_yazi = f"👑 Kalyora {aktif_plan_etiketi} Aktif" if plan_aktif else "👑 Planlar & Pro"
         if st.button(ust_buton_yazi, key="top_right_pro_btn", use_container_width=True):
             st.session_state.pro_modal_acik = True
             st.session_state.odeme_adimi = 1
@@ -2932,7 +2981,7 @@ if st.session_state.yardim_panel_acik:
         else:
             st.markdown(
                 "- **Kullanım Sınırları:** Sol menüdeki **⚙️ Ayarlar > ⏱️ Kullanım sınırları** üzerinden güncel kotayı ve yenilenme saatini görebilirsin.\n"
-                "- **Görsel & Kamera:** **Araçlar** menüsünden **🖼️ Fotoğraflar** veya **📷 Kamera** seçerek fotoğraf analiz ettirebilirsin.\n"
+                "- **Görsel & Kamera:** `+ Araçlar` menüsünden **🖼️ Fotoğraflar** veya **📷 Kamera** seçerek fotoğraf analiz ettirebilirsin.\n"
                 "- **Klavye Kısayolları:** `Enter` mesaj gönderir, `Shift + Enter` yeni satır ekler, `Esc` açık menü/panel işlemlerinde iptal kolaylığı sağlar."
             )
 
@@ -2983,54 +3032,53 @@ if st.session_state.pro_modal_acik:
 
 
 if not api_key:
-    st.markdown("<h1 style='text-align: center; font-size: 2.6rem;'>⚡ Kalyora.ai</h1>", unsafe_allow_html=True)
-    st.markdown("<p style='text-align: center; opacity: 0.85;'>Yeni soru yaz...</p>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align: center; font-size: 2.8rem;'>⚡ Kalyora.ai</h1>", unsafe_allow_html=True)
+    st.markdown("<h4 style='text-align: center;'>KalyoraAI | Akıllı Asistan Platformu</h4>", unsafe_allow_html=True)
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
         st.info("👈 Başlamak için sol menüdeki **Tema, Karakter & API** bölümünden **Groq API Anahtarını** gir.")
 else:
     client = Groq(api_key=api_key)
 
-    # 2. BAŞLIK & ALT SATIR ("Kalyora.ai" ve "Yeni soru yaz...")
-    st.markdown("<h1 style='text-align: center; margin-bottom: 0.1rem;'>⚡ Kalyora.ai</h1>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align: center; margin-bottom: 0;'>⚡ Kalyora.ai</h1>", unsafe_allow_html=True)
 
     if aktif_sohbet is None:
         st.markdown(
-            "<p style='text-align: center; opacity: 0.85; margin-top: 0; margin-bottom: 0.25rem;'>Yeni soru yaz...</p>",
+            "<p style='text-align: center; opacity: 0.85; margin-bottom: 0.02rem; margin-top: 0;'>Yeni bir soru yaz veya sol menüden geçmiş sohbetlerini seç.</p>",
             unsafe_allow_html=True
         )
     else:
         aktif_etiket_metni = f" &nbsp; `🏷️ {', '.join(aktif_sohbet.get('tags') or [])}`" if aktif_sohbet.get("tags") else ""
         st.markdown(
-            f"<p style='text-align: center; opacity: 0.85; margin-top: 0; margin-bottom: 0.25rem;'>{aktif_sohbet['title']} — Yeni soru yaz...{aktif_etiket_metni}</p>",
+            f"<p style='text-align: center; opacity: 0.85; margin-bottom: 0.02rem; margin-top: 0;'>{aktif_sohbet['title']}{aktif_etiket_metni}</p>",
             unsafe_allow_html=True
         )
 
-    st.markdown("<hr class='paint-bolum-cizgi'>", unsafe_allow_html=True)
-
     if aktif_sohbet is not None:
         hedef_not_metni = str(aktif_sohbet.get("goal_note") or "").strip()
-        if hedef_not_metni or st.session_state.odak_aktif or st.session_state.hedef_not_duzenle:
-            odak_u1, odak_u2, odak_u3 = st.columns([5.2, 2.4, 2.4], gap="small")
-            with odak_u1:
-                st.caption(f"🎯 **Sohbet Hedefi:** {hedef_not_metni}" if hedef_not_metni else "🎯 Sohbet hedef notu")
-            with odak_u2:
-                if st.button("✏️ Hedef Notu", key="toggle_goal_note_btn", use_container_width=True):
-                    st.session_state.hedef_not_duzenle = not st.session_state.hedef_not_duzenle
+        odak_u1, odak_u2, odak_u3 = st.columns([5.2, 2.4, 2.4], gap="small")
+        with odak_u1:
+            if hedef_not_metni:
+                st.caption(f"🎯 **Sohbet Hedefi:** {hedef_not_metni}")
+            else:
+                st.caption("🎯 Sohbet hedef notu eklenmemiş")
+        with odak_u2:
+            if st.button("✏️ Hedef Notu", key="toggle_goal_note_btn", use_container_width=True):
+                st.session_state.hedef_not_duzenle = not st.session_state.hedef_not_duzenle
+                st.rerun()
+        with odak_u3:
+            if st.session_state.odak_aktif:
+                kalan_sn = max(0, int(st.session_state.odak_bitis_ts - time.monotonic()))
+                dk, sn = divmod(kalan_sn, 60)
+                if st.button(f"⏱️ {dk:02d}:{sn:02d} (Durdur)", key="stop_focus_timer_btn", use_container_width=True):
+                    st.session_state.odak_aktif = False
                     st.rerun()
-            with odak_u3:
-                if st.session_state.odak_aktif:
-                    kalan_sn = max(0, int(st.session_state.odak_bitis_ts - time.monotonic()))
-                    dk, sn = divmod(kalan_sn, 60)
-                    if st.button(f"⏱️ {dk:02d}:{sn:02d} (Durdur)", key="stop_focus_timer_btn", use_container_width=True):
-                        st.session_state.odak_aktif = False
-                        st.rerun()
-                else:
-                    if st.button("🎯 25dk Odak", key="start_focus_timer_btn", use_container_width=True):
-                        st.session_state.odak_aktif = True
-                        st.session_state.odak_tamamlandi = False
-                        st.session_state.odak_bitis_ts = time.monotonic() + ODAK_SURESI_SANIYE
-                        st.rerun()
+            else:
+                if st.button("🎯 25dk Odak", key="start_focus_timer_btn", use_container_width=True):
+                    st.session_state.odak_aktif = True
+                    st.session_state.odak_tamamlandi = False
+                    st.session_state.odak_bitis_ts = time.monotonic() + ODAK_SURESI_SANIYE
+                    st.rerun()
 
         if st.session_state.hedef_not_duzenle:
             with st.container(border=True):
@@ -3053,26 +3101,24 @@ else:
                         st.session_state.hedef_not_duzenle = False
                         st.rerun()
 
-    # 3. GÜNLÜK KULLANIM... ALANI
     kota_kullanilan = int(st.session_state.get("daily_quota_used", 0))
     kota_limit = gunluk_kota_limiti()
     if kota_limit is None:
-        st.caption(f"📊 Günlük kullanım... **{kota_kullanilan} mesaj** • ♾️ Ultra sınırsız")
+        st.caption(f"📊 Günlük Kullanım: **{kota_kullanilan} mesaj** • ♾️ Kalyora Ultra Sınırsız Kota")
     else:
         oran = min(1.0, max(0.0, kota_kullanilan / kota_limit))
         k_col1, k_col2 = st.columns([6.5, 3.5], gap="small")
         with k_col1:
             st.progress(oran)
         with k_col2:
-            st.caption(f"📊 Günlük kullanım... **{kota_kullanilan}/{kota_limit}**")
+            st.caption(f"📊 Günlük Kullanım: **{kota_kullanilan} / {kota_limit}** ({aktif_plan_etiketi or 'Ücretsiz'})")
 
         kalan_mesaj = kota_limit - kota_kullanilan
         if kalan_mesaj <= 0:
             st.error("🚫 Günlük mesaj kotan doldu! Bugünlük yeni mesaj gönderemezsin; plan yükseltebilir veya yarın devam edebilirsin.")
         elif oran >= 0.8:
-            st.warning(f"⚠️ Günlük kotanın sonuna yaklaşıyorsun! Kalan mesaj hakkın: **{kalan_mesaj}**.")
+            st.warning(f"⚠️ Günlük kotanın sonuna yaklaşıyorsun! Kalan mesaj hakkın: **{kalan_mesaj}**. Kota dolunca bugünlük yeni mesaj gönderemezsin.")
 
-    # 4. RUH HALİ MODU + OKUMA MODU YAN YANA
     okuma_aktif = bool(st.session_state.get("okuma_modu_aktif", True))
     with st.container(key="kuantum_mod_satiri"):
         k_alt2, k_alt3 = st.columns([5.0, 5.0], gap="small")
@@ -3091,7 +3137,7 @@ else:
                     st.session_state.ruh_hali_modu = secilen_ruh_hali
                     st.rerun()
             else:
-                if st.button("✨ Ruh Hali Modu", key="locked_mood_btn", help="Ruh Hali Modu", use_container_width=True):
+                if st.button("✨ Ruh Hali Modu", key="locked_mood_btn", help="Ruh Hali Modu Açık", use_container_width=True):
                     st.session_state.ruh_hali_modu = "Normal" if st.session_state.get("ruh_hali_modu") == "Gaza geldim" else "Gaza geldim"
                     st.rerun()
         with k_alt3:
@@ -3106,7 +3152,7 @@ else:
                 verileri_kaydet()
                 st.rerun()
 
-    st.markdown("<hr class='paint-bolum-cizgi'>", unsafe_allow_html=True)
+    st.markdown("<hr style='margin: 0.02rem 0 0.03rem 0;'>", unsafe_allow_html=True)
 
     if st.session_state.get("active_plan") == "plus":
         r_col1, r_col2 = st.columns([7.0, 3.0], gap="small")
@@ -3128,8 +3174,8 @@ else:
                     "- **Günlük Mini Bulmaca / Bilmaca:** Araç çubuğundaki **🧩 Bulmaca** butonuyla tek tıkla bilmece, şifre çözme ve kelime oyunu açabilirsin.\n"
                     "- **Gelişmiş Kodlama & Fikir Modları:** Sol alttan *Kodlama Uzmanı* veya *Yaratıcı Yazar & Fikir Üretici* seçtiğinde derinleştirilmiş mod çalışır.\n"
                     "- **Kesintisiz Sesli Kullanım:** Mikrofon (`🎤`) panelinde kesintisiz mod aktif kalır.\n"
-                    "- **Hızlı Dosya & Not Özeti:** **Araçlar** içindeki *Dosya Yükleyin* ve *Not Defteri* panellerinde **⚡ Tek Seferde Özetle** butonu açılır.\n"
-                    "- **Hazır Şablon Seçici:** *Kod Hata Ayıkla*, *Kısa Özet Çıkar*, *İngilizce Çeviri* veya *Beyin Fırtınası* seçebilirsin."
+                    "- **Hızlı Dosya & Not Özeti:** `+ Araçlar` içindeki *Dosya Yükleyin* ve *Not Defteri* panellerinde **⚡ Tek Seferde Özetle** butonu açılır.\n"
+                    "- **Hazır Şablon Seçici:** Üstteki şablon kutusundan *Kod Hata Ayıkla*, *Kısa Özet Çıkar*, *İngilizce Çeviri* veya *Beyin Fırtınası* seçebilirsin."
                 )
 
     elif st.session_state.get("active_plan") == "pro":
@@ -3149,7 +3195,7 @@ else:
                     "- **Mesaj Yer İmi (Favoriler):** Yanıtların altındaki **🔖** butonuyla önemli bulduğun yanıtları yıldızlayıp **🔖 Favoriler** listesinde tek yerde görebilirsin.\n"
                     "- **Daha Geniş Bağlam & Uzun Oturum Desteği:** Sohbet geçmişinden son **24 mesaj** bağlama taşınır ve uzun sohbetlerde konu bütünlüğü korunur.\n"
                     "- **Detaylı Web Kaynak Sentezi:** Güncel aramalarda daha fazla kaynak toplanıp birlikte sentezlenir ve *Kaynakları Göster* menüsünden incelenir.\n"
-                    "- **Sohbeti Dışa Aktarma & Paylaşma:** **.md**, **.json** ve **.txt** olarak indirebilir veya sol menüden paylaşabilirsin.\n"
+                    "- **Sohbeti Dışa Aktarma & Paylaşma:** Sağ üstteki `📤` menüsünden **.md**, **.json** ve **.txt** olarak indirebilir veya sol menüden paylaşabilirsin.\n"
                     "- **Yanıt Tarzı & Sıcaklık Ayarı:** Sol alttaki *Tema, Karakter & API* menüsünden **Dengeli / Yaratıcı / Kesin** tarzını seçebilirsin.\n"
                     "- **Tüm Plus Avantajları:** Ruh hali modu, okuma modu tipografisi, günlük mini bulmaca, şablon seçici, hızlı dosya/not özeti, sınırsız sabitleme ve gelişmiş modlar da dahildir."
                 )
@@ -3171,6 +3217,7 @@ else:
         if st.session_state.ultra_yedek_panel_acik:
             with st.container(border=True):
                 st.markdown("**💾 Kalyora Ultra — Yedekleme & Geri Yükleme (.json)**")
+                st.caption("Tüm sohbetlerini ve ayarlarını tek seferde JSON veya Markdown yedek dosyası olarak indirebilir veya JSON yedeğini geri yükleyebilirsin.")
                 yd_c1, yd_c2 = st.columns(2)
                 with yd_c1:
                     st.download_button(
@@ -3218,62 +3265,134 @@ else:
                 st.markdown("**💎 Kalyora Ultra ile Neler Açıldı?**")
                 st.markdown(
                     "- **En Yüksek Kullanım Sınırları & Hızlı Model Yönlendirme:** Hızlı/yüksek kapasiteli modeller önceliklendirilir ve yanıt token sınırı 2048'e çıkarılır.\n"
-                    "- **PDF / DOCX Belge Okuma & Özetleme:** **Araçlar > Dosya Yükleyin** içinden `.pdf` ve `.docx` belgelerini okuyup tek seferde özetleyebilirsin.\n"
+                    "- **Karmaşık Yazılım, Analiz & Çok Adımlı İş Akışları:** Çok adımlı çözüm, mimari ve risk analizi yönergeleri aktif çalışır.\n"
+                    "- **PDF / DOCX Belge Okuma & Özetleme:** `+ Araçlar > Dosya Yükleyin` içinden `.pdf` ve `.docx` belgelerini okuyup tek seferde özetleyebilirsin.\n"
                     "- **Yeni Tema Kilidi (3 Özel Tema):** Sol menüdeki *Arayüz Teması* listesinde **💎 Kalyora Ultra Altın & Siber**, **🌌 Kalyora Ultra Aurora** ve **🔥 Kalyora Ultra Kızıl Siber** temaları açılır.\n"
                     "- **Sınırsız Bağlam & Uzun Oturum:** Son **40 mesaj** bağlama taşınır.\n"
-                    "- **Gelişmiş Dışa Aktarma, Yedekleme & Geri Yükleme:** Tüm sohbet ve ayarları yedekleyip `.json` dosyasından geri yükleyebilirsin."
+                    "- **Gelişmiş Dışa Aktarma, Yedekleme & Geri Yükleme:** Üstteki **💾 Yedek & Geri Yükle** panelinden tüm sohbet ve ayarları yedekleyip `.json` dosyasından geri yükleyebilirsin."
                 )
 
     favori_kayitlari = favori_yanitlari_topla(aktif_sohbet) if aktif_sohbet else []
 
-    # 5. SOHBETTE KELİME ARA KUTUSU
-    with st.container(key="kuantum_arama_satiri"):
-        arama_girdisi = st.text_input(
-            "Sohbet içi arama",
-            value=st.session_state.sohbet_arama_metni,
-            placeholder="🔍 Sohbette Kelime Ara...",
-            label_visibility="collapsed",
-            key="sohbet_ici_arama_input"
-        )
-        st.session_state.sohbet_arama_metni = arama_girdisi
+    with st.container(key="kuantum_arac_satiri"):
+        arac_c1, arac_c2, arac_c3, arac_c4, arac_c5, arac_c6 = st.columns([2.5, 2.2, 1.4, 1.4, 1.2, 1.3], gap="small")
+        with arac_c1:
+            arama_girdisi = st.text_input(
+                "Sohbet içi arama",
+                value=st.session_state.sohbet_arama_metni,
+                placeholder="🔍 Sohbette kelime ara...",
+                label_visibility="collapsed",
+                key="sohbet_ici_arama_input"
+            )
+            st.session_state.sohbet_arama_metni = arama_girdisi
+        with arac_c2:
+            with st.container(key="mobil_gizli_sablon"):
+                sablon_listesi = list(PROMPT_SABLONLARI.keys())
+                if plus_acik:
+                    mevcut_sablon = st.session_state.secili_sablon if st.session_state.secili_sablon in sablon_listesi else "Standart (Şablon Yok)"
+                    secilen_sablon = st.selectbox(
+                        "Hazır Şablon",
+                        sablon_listesi,
+                        index=sablon_listesi.index(mevcut_sablon),
+                        label_visibility="collapsed",
+                        key="aktif_sablon_secici_pro"
+                    )
+                    st.session_state.secili_sablon = secilen_sablon
+                else:
+                    st.session_state.secili_sablon = "Standart (Şablon Yok)"
+                    if st.button("🔒 Şablon", key="locked_template_btn", help="Hazır Şablon Seçici (Plus+)", use_container_width=True):
+                        ucretli_ozellik_uyarisi("Hazır Şablon Seçici", "Plus")
+                        st.rerun()
+        with arac_c3:
+            with st.container(key="mobil_gizli_favori"):
+                fav_etiket = f"🔖 ({len(favori_kayitlari)})" if pro_acik else "🔒🔖"
+                fav_yardim = f"Mesaj Yer İmleri / Favoriler ({len(favori_kayitlari)}) — Pro+" if pro_acik else "Mesaj Yer İmleri (Favoriler) — Kalyora Pro planına özel (Kilitli)"
+                if st.button(fav_etiket, key="toggle_bookmarks_btn", help=fav_yardim, use_container_width=True):
+                    if pro_acik:
+                        st.session_state.favoriler_panel_acik = not st.session_state.favoriler_panel_acik
+                    else:
+                        ucretli_ozellik_uyarisi("Mesaj Yer İmi (Favoriler)", "Pro")
+                    st.rerun()
+        with arac_c4:
+            with st.container(key="mobil_gizli_bulmaca"):
+                bulmaca_etiket = "🧩" if plus_acik else "🔒🧩"
+                bulmaca_yardim = "Günlük Mini Bulmaca / Bilmaca (Plus+)" if plus_acik else "Günlük Mini Bulmaca / Bilmaca — Plus planına özel (Kilitli)"
+                if st.button(bulmaca_etiket, key="toggle_puzzle_btn", help=bulmaca_yardim, use_container_width=True):
+                    if plus_acik:
+                        st.session_state.bulmaca_panel_acik = not st.session_state.bulmaca_panel_acik
+                        st.session_state.bulmaca_sonuc = None
+                        st.session_state.bulmaca_ipucu_acik = False
+                    else:
+                        ucretli_ozellik_uyarisi("Günlük Mini Bulmaca / Bilmaca", "Plus")
+                    st.rerun()
+        with arac_c5:
+            with st.container(key="mobil_gizli_istatistik"):
+                if st.button("📊", key="toggle_stats_btn", help="Sohbet İstatistikleri", use_container_width=True):
+                    st.session_state.istatistik_panel_acik = not st.session_state.istatistik_panel_acik
+                    st.rerun()
+        with arac_c6:
+            with st.container(key="mobil_gizli_disa_aktar"):
+                if pro_acik:
+                    with st.popover("📤", help="Sohbeti Dışa Aktar (.md / .json / .txt)", use_container_width=True):
+                        if aktif_sohbet is not None:
+                            st.caption("Sohbeti Dışa Aktar (Pro+)")
+                            st.download_button(
+                                "📝 Markdown (.md)",
+                                data=sohbeti_markdown_cevir(aktif_sohbet),
+                                file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.md",
+                                mime="text/markdown",
+                                key="main_dl_md",
+                                use_container_width=True
+                            )
+                            st.download_button(
+                                "📦 JSON (.json)",
+                                data=sohbeti_json_cevir(aktif_sohbet),
+                                file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.json",
+                                mime="application/json",
+                                key="main_dl_json",
+                                use_container_width=True
+                            )
+                            st.download_button(
+                                "📄 Metin (.txt)",
+                                data=sohbeti_metne_cevir(aktif_sohbet),
+                                file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.txt",
+                                mime="text/plain",
+                                key="main_dl_txt",
+                                use_container_width=True
+                            )
+                        else:
+                            st.caption("Dışa aktarmak için sol menüden bir sohbet seç.")
+                else:
+                    if st.button("🔒📤", key="locked_export_btn", help="Sohbeti Dışa Aktar (Pro+ — Kilitli)", use_container_width=True):
+                        ucretli_ozellik_uyarisi("Sohbeti Dışa Aktar (.md / .json / .txt)", "Pro")
+                        st.rerun()
 
-    # 6. ALTINDA 3 TANE BUTON (Kendini..., Kod..., Fikir...)
     secilen_hizli_komut = ""
     with st.container(key="kuantum_hizli_komutlar"):
         if aktif_sohbet is None or not aktif_sohbet["messages"]:
             col1, col2, col3 = st.columns(3, gap="small")
             with col1:
-                if st.button("👋 Kendini...", key="quick_intro_btn", use_container_width=True):
+                if st.button("👋 Kendini Tanıt", use_container_width=True):
                     secilen_hizli_komut = "Merhaba, kendini kısaca tanıtır mısın?"
             with col2:
-                if st.button("💻 Kod...", key="quick_code_btn", use_container_width=True):
+                if st.button("💻 Kod Yazdır", use_container_width=True):
                     secilen_hizli_komut = "Bana Python ile basit ve faydalı bir otomasyon fikri ve kodu yaz."
             with col3:
-                if st.button("💡 Fikir...", key="quick_idea_btn", use_container_width=True):
+                if st.button("💡 Fikir Üret", use_container_width=True):
                     secilen_hizli_komut = "Bana günlük hayatı kolaylaştıracak 3 yaratıcı teknoloji fikri ver."
         else:
-            hk_cols = st.columns(3, gap="small")
-            for idx_hk, (hk_etiket, hk_metin) in enumerate(HIZLI_KOMUTLAR[:3]):
+            hk_cols = st.columns(len(HIZLI_KOMUTLAR), gap="small")
+            for idx_hk, (hk_etiket, hk_metin) in enumerate(HIZLI_KOMUTLAR):
                 with hk_cols[idx_hk]:
                     if st.button(hk_etiket, key=f"quick_cmd_{idx_hk}", use_container_width=True):
                         secilen_hizli_komut = hk_metin
-
-    if pro_acik:
-        st.session_state.ucretli_uyari_metni = None
-    elif st.session_state.ucretli_uyari_metni:
-        u_col, k_col = st.columns([8.5, 1.5], gap="small")
-        with u_col:
-            st.warning(st.session_state.ucretli_uyari_metni)
-        with k_col:
-            if st.button("✖", key="close_paid_warning_btn", help="Uyarıyı kapat", use_container_width=True):
-                st.session_state.ucretli_uyari_metni = None
-                st.rerun()
 
     if st.session_state.favoriler_panel_acik and pro_acik:
         with st.container(border=True):
             fv_bas, fv_kapat = st.columns([8.2, 1.8], gap="small")
             with fv_bas:
                 st.markdown(f"### 🔖 Favori Yanıtlar ({len(favori_kayitlari)})")
+                st.caption("Bu sohbette yer imine eklediğin (🔖) yanıtların tek listesi.")
             with fv_kapat:
                 if st.button("✖ Kapat", key="close_bookmarks_panel_btn", use_container_width=True):
                     st.session_state.favoriler_panel_acik = False
@@ -3282,14 +3401,14 @@ else:
             if aktif_sohbet is None:
                 st.info("Favori yanıtları görmek için sol menüden bir sohbet seç.")
             elif not favori_kayitlari:
-                st.info("Henüz favori yanıt eklenmedi. Asistan yanıtının altındaki **🔖** butonuna basarak buraya ekleyebilirsin.")
+                st.info("Henüz favori yanıt eklenmedi. Beğendiğin veya önemli bulduğun asistan yanıtının altındaki **🔖** butonuna basarak buraya ekleyebilirsin.")
             else:
                 for f_item in favori_kayitlari:
                     f_idx = f_item["index"]
                     f_msg = f_item["message"]
                     f_icerik = str(f_msg.get("content") or "")
                     st.markdown(f"**#{f_idx + 1} Yanıt:**")
-                    st.markdown(f_icerik[:450] + ("..." if len(f_icerik) > 450 else ""))
+                    st.markdown(f_icerik)
                     fc1, fc2, fc3 = st.columns([3.4, 3.4, 3.2], gap="small")
                     with fc1:
                         if st.button("💬 Yeni Sohbete Aktar", key=f"fav_transfer_{f_idx}", use_container_width=True):
@@ -3315,7 +3434,7 @@ else:
         with st.container(border=True):
             b_ust1, b_ust2, b_ust3 = st.columns([6.0, 2.2, 1.8], gap="small")
             with b_ust1:
-                st.markdown(f"### 🧩 Günlük Mini Bulmaca &nbsp; <span style='font-size:0.85rem;opacity:0.8;'>({aktif_bulmaca['tur']} • Çözülen: {cozulen_adet}/{len(MINI_BULMACALAR)})</span>", unsafe_allow_html=True)
+                st.markdown(f"### 🧩 Günlük Mini Bulmaca / Bilmaca &nbsp; <span style='font-size:0.85rem;opacity:0.8;'>({aktif_bulmaca['tur']} • Çözülen: {cozulen_adet}/{len(MINI_BULMACALAR)})</span>", unsafe_allow_html=True)
             with b_ust2:
                 if st.button("🎲 Yeni Bulmaca", key="next_puzzle_btn", use_container_width=True):
                     st.session_state.bulmaca_index = (b_idx + 1) % len(MINI_BULMACALAR)
@@ -3359,7 +3478,7 @@ else:
                         st.session_state.bulmaca_cozulen_idler.append(aktif_bulmaca["id"])
                     st.session_state.bulmaca_sonuc = ("success", f"🎉 Doğru bildin! {aktif_bulmaca['aciklama']}")
                 else:
-                    st.session_state.bulmaca_sonuc = ("warning", "🤔 Tam tutmadı gibi; **İpucu Göster** veya **Yeni Bulmaca** ile deneyebilirsin.")
+                    st.session_state.bulmaca_sonuc = ("warning", "🤔 Tam tutmadı gibi; istersen **İpucu Göster**'e bas veya **Yeni Bulmaca** ile başka bir tane dene.")
                 st.rerun()
 
             if st.session_state.bulmaca_sonuc:
@@ -3368,6 +3487,17 @@ else:
                     st.success(metin_s)
                 else:
                     st.warning(metin_s)
+
+    if pro_acik:
+        st.session_state.ucretli_uyari_metni = None
+    elif st.session_state.ucretli_uyari_metni:
+        u_col, k_col = st.columns([8.5, 1.5], gap="small")
+        with u_col:
+            st.warning(st.session_state.ucretli_uyari_metni)
+        with k_col:
+            if st.button("✖", key="close_paid_warning_btn", help="Uyarıyı kapat", use_container_width=True):
+                st.session_state.ucretli_uyari_metni = None
+                st.rerun()
 
     if st.session_state.istatistik_panel_acik:
         stats = sohbet_istatistikleri_al(aktif_sohbet) if aktif_sohbet else {
@@ -3766,6 +3896,10 @@ else:
     elif st.session_state.arti_araci == "foto":
         with st.container(border=True):
             st.markdown("**🖼️ Fotoğraflar — Görsel Yükleme ve Analiz**")
+            if ultra_acik:
+                st.caption("💎 Ultra Aktif: Daha fazla fotoğraf ve ses atma + yüksek çözünürlüklü analiz önceliği açık.")
+            else:
+                st.caption("📱 Telefon veya cihazındaki galeriden fotoğraf seçip analiz ettirebilirsin.")
             yuklenen_gorsel = st.file_uploader(
                 "Bir görsel dosyası seçin (PNG, JPG, JPEG, WEBP)",
                 type=["png", "jpg", "jpeg", "webp"],
@@ -3808,6 +3942,10 @@ else:
     elif st.session_state.arti_araci == "kamera":
         with st.container(border=True):
             st.markdown("**📷 Kamera — Canlı Fotoğraf Çek ve Analiz Et**")
+            if ultra_acik:
+                st.caption("💎 Ultra Aktif: Yüksek çözünürlüklü kamera çekimi ve öncelikli analiz açık.")
+            else:
+                st.caption("📱 Telefon veya bilgisayar kamerasıyla anlık fotoğraf çekip Kalyora.ai'a gönderebilirsin.")
             cekilen_kamera = st.camera_input("Fotoğraf çek", key="arti_kamera_input")
             kamera_sorusu = st.text_input(
                 "Çekilen fotoğrafla ilgili ne yapayım?",
@@ -3871,7 +4009,7 @@ else:
         ses_kaydi = st.audio_input("Ses kaydı", key="kuantum_ses_kaydi")
 
     if ses_kaydi is not None:
-        audio_id = hash(ses_kaydi.getvalue())
+        audio_id = hashlib.md5(ses_kaydi.getvalue()).hexdigest()
         if audio_id != st.session_state.last_audio_id:
             st.session_state.last_audio_id = audio_id
             with st.spinner("Sesin algılanıyor..."):
@@ -3883,11 +4021,10 @@ else:
             else:
                 st.warning("🎙️ Ses net anlaşılamadı, lütfen tekrar konuş veya yazarak sor.")
 
-    # 7. ARAÇLAR BUTONU (MESAJ KUTUSUNUN HEMEN ÜSTÜNDE)
     with st.container(key="kuantum_arti_satiri"):
         a_plus, a_durum = st.columns([10.0, 0.01], gap="small")
         with a_plus:
-            with st.popover("Araçlar", help="Daha fazla yükleme ve araç", use_container_width=True):
+            with st.popover("＋ Araçlar", help="Daha fazla yükleme ve araç", use_container_width=True):
                 if st.button("📎 Dosya Yükleyin", key="menu_dosya_yukle", use_container_width=True):
                     st.session_state.arti_araci = "dosya"
                     st.rerun()
@@ -3904,23 +4041,23 @@ else:
                     st.session_state.arti_araci = "not"
                     st.rerun()
 
-                st.markdown("---")
+                st.markdown('<div class="mobil-arac-ayirici"></div>', unsafe_allow_html=True)
                 if plus_acik:
                     sablon_secenek_mobil = [s for s in PROMPT_SABLONLARI.keys() if s != "Standart (Şablon Yok)"]
                     for idx_ms, s_adi in enumerate(sablon_secenek_mobil):
                         aktif_s_isareti = "✅ " if st.session_state.secili_sablon == s_adi else ""
-                        if st.button(f"{aktif_s_isareti}{s_adi}", key=f"menu_sablon_{idx_ms}", use_container_width=True):
+                        if st.button(f"{aktif_s_isareti}{s_adi}", key=f"mobil_menu_sablon_{idx_ms}", use_container_width=True):
                             st.session_state.secili_sablon = (
                                 "Standart (Şablon Yok)" if st.session_state.secili_sablon == s_adi else s_adi
                             )
                             st.rerun()
                 else:
-                    if st.button("🔒 Şablon Seçici", key="menu_locked_tpl", use_container_width=True):
+                    if st.button("🔒 Şablon Seçici", key="mobil_menu_locked_tpl", use_container_width=True):
                         ucretli_ozellik_uyarisi("Hazır Şablon Seçici", "Plus")
                         st.rerun()
 
                 fav_menu_etiket = f"🔖 Favoriler ({len(favori_kayitlari)})" if pro_acik else "🔒🔖 Favoriler"
-                if st.button(fav_menu_etiket, key="menu_fav", use_container_width=True):
+                if st.button(fav_menu_etiket, key="mobil_menu_fav", use_container_width=True):
                     if pro_acik:
                         st.session_state.favoriler_panel_acik = not st.session_state.favoriler_panel_acik
                     else:
@@ -3928,7 +4065,7 @@ else:
                     st.rerun()
 
                 bulmaca_menu_etiket = "🧩 Mini Bulmaca" if plus_acik else "🔒🧩 Mini Bulmaca"
-                if st.button(bulmaca_menu_etiket, key="menu_puzzle", use_container_width=True):
+                if st.button(bulmaca_menu_etiket, key="mobil_menu_puzzle", use_container_width=True):
                     if plus_acik:
                         st.session_state.bulmaca_panel_acik = not st.session_state.bulmaca_panel_acik
                         st.session_state.bulmaca_sonuc = None
@@ -3937,7 +4074,7 @@ else:
                         ucretli_ozellik_uyarisi("Günlük Mini Bulmaca / Bilmaca", "Plus")
                     st.rerun()
 
-                if st.button("📊 Sohbet İstatistikleri", key="menu_stats", use_container_width=True):
+                if st.button("📊 Sohbet İstatistikleri", key="mobil_menu_stats", use_container_width=True):
                     st.session_state.istatistik_panel_acik = not st.session_state.istatistik_panel_acik
                     st.rerun()
 
@@ -3948,7 +4085,7 @@ else:
                             data=sohbeti_metne_cevir(aktif_sohbet),
                             file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.txt",
                             mime="text/plain",
-                            key="menu_export_txt",
+                            key="mobil_menu_export_txt",
                             use_container_width=True
                         )
                         st.download_button(
@@ -3956,7 +4093,7 @@ else:
                             data=sohbeti_markdown_cevir(aktif_sohbet),
                             file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.md",
                             mime="text/markdown",
-                            key="menu_export_md",
+                            key="mobil_menu_export_md",
                             use_container_width=True
                         )
                         st.download_button(
@@ -3964,11 +4101,11 @@ else:
                             data=sohbeti_json_cevir(aktif_sohbet),
                             file_name=f"Kalyora_{aktif_sohbet['title'][:20]}.json",
                             mime="application/json",
-                            key="menu_export_json",
+                            key="mobil_menu_export_json",
                             use_container_width=True
                         )
                     else:
-                        if st.button("🔒📤 Dışa Aktar", key="menu_locked_export", use_container_width=True):
+                        if st.button("🔒📤 Dışa Aktar", key="mobil_menu_locked_export", use_container_width=True):
                             ucretli_ozellik_uyarisi("Sohbeti Dışa Aktar (.md / .json / .txt)", "Pro")
                             st.rerun()
         with a_durum:
@@ -3987,20 +4124,19 @@ else:
         if aktif_arac_etiket:
             st.caption(aktif_arac_etiket)
 
-    # 8. MESAJ YAZMA KUTUSU ("Kalyora.ai ..."), GÖNDER İŞARETİ (↑) VE SES İŞARETİ (🎤)
     prompt = None
     with st.container(key="kuantum_tek_kutu"):
         k_form, k_mic = st.columns([8.2, 1.8], gap="small")
 
         with k_form:
-            form_input_key = f"kuantum_yazi_input_{aktif_sohbet_id}_{hash(st.session_state.voice_draft_text)}"
+            form_input_key = f"kuantum_yazi_input_{aktif_sohbet_id}"
             with st.form(key=f"kuantum_mesaj_formu_{aktif_sohbet_id}", clear_on_submit=True):
                 f_yazi, f_gonder = st.columns([8.2, 1.8], gap="small")
                 with f_yazi:
                     girilen_yazi = st.text_input(
                         "Mesaj",
                         value=st.session_state.voice_draft_text,
-                        placeholder="Kalyora.ai ...",
+                        placeholder="Kalyora.ai'a bir şeyler sor...",
                         label_visibility="collapsed",
                         key=form_input_key
                     )
