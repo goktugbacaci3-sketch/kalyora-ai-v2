@@ -1533,6 +1533,47 @@ st.markdown(f"""
             text-overflow: ellipsis !important;
         }}
 
+        /* Araç satırı (kuantum_arac_satiri): mobilde alt alta dev buton yerine kompakt satır */
+        div[class*="st-key-kuantum_arac_satiri"] {{
+            width: 100% !important;
+            max-width: 24rem !important;
+            margin: 0.2rem auto !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            gap: 0.25rem !important;
+            width: 100% !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
+            flex: 1 1 100% !important;
+            width: 100% !important;
+            min-width: 0 !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+2) {{
+            flex: 1 1 calc(20% - 0.25rem) !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
+            min-height: 2.1rem !important;
+            height: 2.1rem !important;
+            font-size: 0.8rem !important;
+            padding: 0.1rem 0.45rem !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] .stButton > button,
+        div[class*="st-key-kuantum_arac_satiri"] div[data-testid="stPopover"] > button {{
+            min-height: 2.1rem !important;
+            height: 2.1rem !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            padding: 0.1rem 0.2rem !important;
+            font-size: 0.72rem !important;
+            border-radius: 8px !important;
+        }}
+
         /* 2) + Araçlar butonu: biraz küçültülmüş ve sol/yukarı hizada */
         div[class*="st-key-kuantum_arti_satiri"] {{
             width: 100% !important;
@@ -3119,7 +3160,7 @@ else:
                 with yd_c1:
                     st.download_button(
                         "📦 Tüm Sohbet & Ayar Yedeği (.json)",
-                        data=tum_sohbetleri_yedek_json_olustur(secilen_tema, secilen_mod, secilen_tarz),
+                        data=tum_sohbetleri_yedek_json_olustur(secili_tema, secilen_mod, secilen_tarz),
                         file_name="Kalyora_Ultra_Tam_Yedek.json",
                         mime="application/json",
                         key="ultra_dl_all_json",
@@ -3210,14 +3251,14 @@ else:
                 st.rerun()
         with arac_c4:
             bulmaca_etiket = "🧩" if plus_acik else "🔒🧩"
-            bulmaca_yardim = "Günlük Mini Bulmaca / Bilmece (Plus+)" if plus_acik else "Günlük Mini Bulmaca / Bilmece — Plus planına özel (Kilitli)"
+            bulmaca_yardim = "Günlük Mini Bulmaca / Bilmaca (Plus+)" if plus_acik else "Günlük Mini Bulmaca / Bilmaca — Plus planına özel (Kilitli)"
             if st.button(bulmaca_etiket, key="toggle_puzzle_btn", help=bulmaca_yardim, use_container_width=True):
                 if plus_acik:
                     st.session_state.bulmaca_panel_acik = not st.session_state.bulmaca_panel_acik
                     st.session_state.bulmaca_sonuc = None
                     st.session_state.bulmaca_ipucu_acik = False
                 else:
-                    ucretli_ozellik_uyarisi("Günlük Mini Bulmaca / Bilmece", "Plus")
+                    ucretli_ozellik_uyarisi("Günlük Mini Bulmaca / Bilmaca", "Plus")
                 st.rerun()
         with arac_c5:
             if st.button("📊", key="toggle_stats_btn", help="Sohbet İstatistikleri", use_container_width=True):
@@ -3306,7 +3347,7 @@ else:
         with st.container(border=True):
             b_ust1, b_ust2, b_ust3 = st.columns([6.0, 2.2, 1.8], gap="small")
             with b_ust1:
-                st.markdown(f"### 🧩 Günlük Mini Bulmaca / Bilmece &nbsp; <span style='font-size:0.85rem;opacity:0.8;'>({aktif_bulmaca['tur']} • Çözülen: {cozulen_adet}/{len(MINI_BULMACALAR)})</span>", unsafe_allow_html=True)
+                st.markdown(f"### 🧩 Günlük Mini Bulmaca / Bilmaca &nbsp; <span style='font-size:0.85rem;opacity:0.8;'>({aktif_bulmaca['tur']} • Çözülen: {cozulen_adet}/{len(MINI_BULMACALAR)})</span>", unsafe_allow_html=True)
             with b_ust2:
                 if st.button("🎲 Yeni Bulmaca", key="next_puzzle_btn", use_container_width=True):
                     st.session_state.bulmaca_index = (b_idx + 1) % len(MINI_BULMACALAR)
