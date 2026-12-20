@@ -188,7 +188,7 @@ PLANLAR_AYARI = [
             "2. Gelişmiş kodlama ve fikir üretimi modlarına tam erişim",
             "3. Sesli mesaj ve sesli okuma özelliklerinde kesintisiz kullanım",
             "4. Hızlı Dosya & Not Özeti: Yüklediğin not veya dosyayı tek seferde özetleme ve ana maddelere ayırma.",
-            "5. Ruh Hali / Enerji Modu & Günlük Mini Bulmaca / Bilmece: Plus planında aktif.",
+            "5. Ruh Hali / Enerji Modu & Günlük Mini Bulmaca / Bilmaca: Plus planında aktif.",
             "6. Göz Dostu / Okuma Modu (Plus Tipografi): Satır aralığını ve yazı boyutunu rahatlatan mod Plus'ta aktif (arka plan yumuşatma ücretsiz başlar)."
         ],
         "ideal_for": "Günlük işler ve hızlı projeler için ideal"
@@ -1481,17 +1481,26 @@ st.markdown(f"""
             overflow-x: hidden !important;
         }}
         .main .block-container {{
+            padding-top: 0.05rem !important;
             padding-left: 0.45rem !important;
             padding-right: 0.45rem !important;
             max-width: 100% !important;
             box-sizing: border-box !important;
         }}
+        .main .block-container h1 {{
+            margin-top: -0.35rem !important;
+            font-size: 2rem !important;
+        }}
+        .main .block-container > div > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"]:has(.stProgress) {{
+            margin-top: -0.2rem !important;
+            margin-bottom: -0.1rem !important;
+        }}
 
-        /* 1) Ruh Hali Modu & Okuma Modu: ortalı, daha büyük, aralarında az boşluk */
+        /* 1) Ruh Hali Modu & Okuma Modu: büyütülmüş, ortalanmış ve ortada 2 boşluk payı */
         div[class*="st-key-kuantum_mod_satiri"] {{
             width: 100% !important;
-            max-width: 24rem !important;
-            margin: 0.25rem auto !important;
+            max-width: 25rem !important;
+            margin: 0.22rem auto !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
@@ -1499,14 +1508,14 @@ st.markdown(f"""
             flex-wrap: nowrap !important;
             justify-content: center !important;
             align-items: center !important;
-            gap: 0.35rem !important;
+            gap: 0.9rem !important;
             width: 100% !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            flex: 0 1 calc(50% - 0.2rem) !important;
-            width: calc(50% - 0.2rem) !important;
+            flex: 0 1 calc(46% - 0.45rem) !important;
+            width: calc(46% - 0.45rem) !important;
             min-width: 0 !important;
-            max-width: calc(50% - 0.2rem) !important;
+            max-width: calc(46% - 0.45rem) !important;
             padding: 0 !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] .stButton,
@@ -1517,13 +1526,13 @@ st.markdown(f"""
             width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
-            min-height: 2.6rem !important;
-            height: 2.6rem !important;
-            font-size: 0.78rem !important;
+            min-height: 2.95rem !important;
+            height: 2.95rem !important;
+            font-size: 0.86rem !important;
             font-weight: 700 !important;
             line-height: 1.05 !important;
-            padding: 0.1rem 0.25rem !important;
-            border-radius: 12px !important;
+            padding: 0.15rem 0.35rem !important;
+            border-radius: 13px !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -1533,45 +1542,15 @@ st.markdown(f"""
             text-overflow: ellipsis !important;
         }}
 
-        /* Araç satırı (kuantum_arac_satiri): mobilde alt alta dev buton yerine kompakt satır */
-        div[class*="st-key-kuantum_arac_satiri"] {{
-            width: 100% !important;
-            max-width: 24rem !important;
-            margin: 0.2rem auto !important;
-        }}
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] {{
-            display: flex !important;
-            flex-direction: row !important;
-            flex-wrap: wrap !important;
-            align-items: center !important;
-            gap: 0.25rem !important;
-            width: 100% !important;
-        }}
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(1) {{
-            flex: 1 1 100% !important;
-            width: 100% !important;
-            min-width: 0 !important;
-        }}
+        /* Kırmızı ile işaretlenen şablon/favori/bulmaca/istatistik/dışa aktar alanlarını mobilde gizle */
         div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(n+2) {{
-            flex: 1 1 calc(20% - 0.25rem) !important;
-            min-width: 0 !important;
-            padding: 0 !important;
+            display: none !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
             min-height: 2.1rem !important;
             height: 2.1rem !important;
             font-size: 0.8rem !important;
             padding: 0.1rem 0.45rem !important;
-        }}
-        div[class*="st-key-kuantum_arac_satiri"] .stButton > button,
-        div[class*="st-key-kuantum_arac_satiri"] div[data-testid="stPopover"] > button {{
-            min-height: 2.1rem !important;
-            height: 2.1rem !important;
-            min-width: 0 !important;
-            width: 100% !important;
-            padding: 0.1rem 0.2rem !important;
-            font-size: 0.72rem !important;
-            border-radius: 8px !important;
         }}
 
         /* 2) + Araçlar butonu: biraz küçültülmüş ve sol/yukarı hizada */
@@ -4004,7 +3983,7 @@ else:
                         st.session_state.bulmaca_sonuc = None
                         st.session_state.bulmaca_ipucu_acik = False
                     else:
-                        ucretli_ozellik_uyarisi("Günlük Mini Bulmaca / Bilmece", "Plus")
+                        ucretli_ozellik_uyarisi("Günlük Mini Bulmaca / Bilmaca", "Plus")
                     st.rerun()
 
                 if st.button("📊 Sohbet İstatistikleri", key="mobil_menu_stats", use_container_width=True):
