@@ -1464,6 +1464,7 @@ st.markdown(f"""
     footer {{visibility: hidden !important;}}
 
     html, body, [data-testid="stAppViewContainer"], .main {{
+        overscroll-behavior: none !important;
         overscroll-behavior-y: none !important;
     }}
 
@@ -1598,9 +1599,10 @@ st.markdown(f"""
         html, body, [data-testid="stAppViewContainer"], .main {{
             max-width: 100vw !important;
             overflow-x: hidden !important;
-            overflow-y: hidden !important;
+            overflow-y: clip !important;
             overscroll-behavior: none !important;
-            touch-action: manipulation !important;
+            overscroll-behavior-y: none !important;
+            touch-action: pan-x !important;
         }}
         .main .block-container {{
             padding-top: 0.05rem !important;
@@ -1649,8 +1651,10 @@ st.markdown(f"""
             margin: 0.2rem auto 0.25rem auto !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
             flex-wrap: wrap !important;
             width: 100% !important;
+            max-width: 100% !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
             flex: 1 1 100% !important;
@@ -1665,13 +1669,16 @@ st.markdown(f"""
             max-width: 100% !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
-            min-height: 2.35rem !important;
+            min-height: 2.4rem !important;
             height: auto !important;
             width: 100% !important;
-            font-size: 0.88rem !important;
-            padding: 0.3rem 0.65rem !important;
+            max-width: 100% !important;
+            font-size: 0.9rem !important;
+            line-height: 1.3 !important;
+            padding: 0.35rem 0.7rem !important;
+            white-space: nowrap !important;
             text-overflow: clip !important;
-            overflow: visible !important;
+            overflow-x: auto !important;
         }}
 
         div[class*="st-key-kuantum_hizli_komutlar"] {{
@@ -2577,14 +2584,6 @@ with st.sidebar:
         else:
             api_key = st.text_input("Groq API Anahtarı", value="", type="password", placeholder="gsk_...")
             st.caption("Ücretsiz anahtar: console.groq.com")
-
-        pro_durum = st.toggle("👑 Kalyora Pro Aktif", value=pro_acik)
-        if pro_durum != pro_acik:
-            if pro_durum:
-                plan_aktifleştir("pro")
-            else:
-                ucretsiz_plana_don()
-            st.rerun()
 
     st.markdown("---")
 
