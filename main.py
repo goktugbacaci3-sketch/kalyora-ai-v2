@@ -1418,7 +1418,6 @@ def odeme_akisi_bileseni_ciz(key_prefix: str, plan_aktif: bool):
                 st.session_state.odeme_gecis_bekliyor = False
                 st.session_state.secilen_odeme_plan_id = None
                 st.rerun()
-
     else:
         st.session_state.odeme_adimi = 0
         st.session_state.odeme_gecis_bekliyor = False
@@ -1475,48 +1474,46 @@ st.markdown(f"""
         box-sizing: border-box !important;
     }}
 
-    /* Ruh Hali + Okuma Modu: ortalanmış, büyütülmüş ve aralıklı */
-div[class*="st-key-kuantum_mod_satiri"] {
-    width: 100% !important;
-    max-width: 30rem !important;
-    margin: 0.4rem auto 0.5rem auto !important;
-}
+    /* Ruh Hali + Okuma Modu: büyütülmüş, ortalanmış ve aralarında dengeli boşluk */
+    div[class*="st-key-kuantum_mod_satiri"] {{
+        width: 100% !important;
+        max-width: 28rem !important;
+        margin: 0.35rem auto 0.45rem auto !important;
+    }}
+    div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: center !important;
+        align-items: center !important;
+        gap: 0.85rem !important;
+        width: 100% !important;
+    }}
+    div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+        flex: 0 1 auto !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+    }}
+    div[class*="st-key-kuantum_mod_satiri"] .stButton,
+    div[class*="st-key-kuantum_mod_satiri"] .stSelectbox,
+    div[class*="st-key-kuantum_mod_satiri"] .stButton > button,
+    div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div,
+    div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div > div {{
+        min-height: 3.25rem !important;
+        height: 3.25rem !important;
+        min-width: 9.5rem !important;
+        font-size: 0.96rem !important;
+        font-weight: 700 !important;
+        line-height: 1.1 !important;
+        padding: 0.25rem 0.9rem !important;
+        border-radius: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+    }}
 
-div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    justify-content: center !important;
-    align-items: center !important;
-    gap: 1rem !important;
-    width: 100% !important;
-}
-
-div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {
-    flex: 0 1 auto !important;
-    min-width: 0 !important;
-    padding: 0 !important;
-}
-
-div[class*="st-key-kuantum_mod_satiri"] .stButton,
-div[class*="st-key-kuantum_mod_satiri"] .stSelectbox,
-div[class*="st-key-kuantum_mod_satiri"] .stButton > button,
-div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div,
-div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div > div {
-    min-height: 3.4rem !important;
-    height: 3.4rem !important;
-    min-width: 10.5rem !important;
-    font-size: 1rem !important;
-    font-weight: 700 !important;
-    line-height: 1.1 !important;
-    padding: 0.3rem 1rem !important;
-    border-radius: 12px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    white-space: nowrap !important;
-}
     /* Hızlı komutlar (Kendini Tanıt, Kod Yazdır, Fikir Üret): arama kutusunun altında */
     div[class*="st-key-kuantum_hizli_komutlar"] {{
         width: 100% !important;
@@ -1580,16 +1577,23 @@ div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div > div {
             margin-bottom: -0.1rem !important;
         }}
 
+        /* 1. AYAR (Mobil): Ruh Hali + Okuma Modu ortalanmış, büyütülmüş ve aralıklı */
         div[class*="st-key-kuantum_mod_satiri"] {{
             width: 100% !important;
             max-width: 24.5rem !important;
-            margin: 0.25rem auto 0.35rem auto !important;
+            margin: 0.3rem auto 0.4rem auto !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
-            gap: 0.65rem !important;
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            justify-content: center !important;
+            align-items: center !important;
+            gap: 0.75rem !important;
+            width: 100% !important;
         }}
         div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            flex: 0 1 calc(50% - 0.35rem) !important;
+            flex: 0 1 calc(50% - 0.38rem) !important;
             min-width: 0 !important;
             padding: 0 !important;
         }}
@@ -1601,12 +1605,12 @@ div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div > div {
             width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
-            min-height: 3.15rem !important;
-            height: 3.15rem !important;
-            font-size: 0.9rem !important;
+            min-height: 3.35rem !important;
+            height: 3.35rem !important;
+            font-size: 0.94rem !important;
             font-weight: 700 !important;
             line-height: 1.05 !important;
-            padding: 0.15rem 0.4rem !important;
+            padding: 0.2rem 0.5rem !important;
             border-radius: 12px !important;
             display: flex !important;
             align-items: center !important;
@@ -1631,39 +1635,85 @@ div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div > div {
             overflow: hidden !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
-            min-height: 2.1rem !important;
-            height: 2.1rem !important;
-            font-size: 0.8rem !important;
+            min-height: 2.15rem !important;
+            height: 2.15rem !important;
+            font-size: 0.82rem !important;
             padding: 0.1rem 0.45rem !important;
         }}
 
+        /* 2. AYAR (Mobil): Hızlı komutlar (Kendini Tanıt, Kod Yazdır, Fikir Üret) arama kutusunun altında */
+        div[class*="st-key-kuantum_hizli_komutlar"] {{
+            width: 100% !important;
+            max-width: 24rem !important;
+            margin: 0.28rem auto 0.45rem auto !important;
+        }}
+        div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            gap: 0.32rem !important;
+            width: 100% !important;
+        }}
+        div[class*="st-key-kuantum_hizli_komutlar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+        }}
+        div[class*="st-key-kuantum_hizli_komutlar"] .stButton > button {{
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 2.15rem !important;
+            height: 2.15rem !important;
+            padding: 0.1rem 0.3rem !important;
+            font-size: 0.74rem !important;
+            font-weight: 700 !important;
+            border-radius: 9px !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }}
+
+        /* 3. AYAR (Mobil): + Araçlar butonu küçültülmüş ve mesaj kutusunun üzerinde sol alta sabitlenmiş */
         div[class*="st-key-kuantum_arti_satiri"] {{
             width: 100% !important;
             max-width: 24rem !important;
-            margin: 0.25rem auto 0.15rem auto !important;
+            margin: 0.2rem auto 0.08rem auto !important;
+        }}
+        div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            justify-content: flex-start !important;
+            align-items: flex-end !important;
+            gap: 0 !important;
+            width: 100% !important;
         }}
         div[class*="st-key-kuantum_arti_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
-            flex: 0 0 6.2rem !important;
-            width: 6.2rem !important;
-            min-width: 6.2rem !important;
-            max-width: 6.2rem !important;
+            flex: 0 0 5.4rem !important;
+            width: 5.4rem !important;
+            min-width: 5.4rem !important;
+            max-width: 5.4rem !important;
+            margin-right: auto !important;
         }}
         div[class*="st-key-kuantum_arti_satiri"] .stButton > button,
         div[class*="st-key-kuantum_arti_satiri"] div[data-testid="stPopover"] > button {{
-            width: 6.2rem !important;
-            min-width: 6.2rem !important;
-            max-width: 6.2rem !important;
-            min-height: 1.8rem !important;
-            height: 1.8rem !important;
-            padding: 0 0.3rem !important;
-            font-size: 0.74rem !important;
-            border-radius: 9px !important;
+            width: 5.4rem !important;
+            min-width: 5.4rem !important;
+            max-width: 5.4rem !important;
+            min-height: 1.65rem !important;
+            height: 1.65rem !important;
+            padding: 0 0.28rem !important;
+            font-size: 0.7rem !important;
+            font-weight: 700 !important;
+            border-radius: 8px !important;
         }}
 
         div[class*="st-key-kuantum_tek_kutu"] {{
             width: 100% !important;
             max-width: 24rem !important;
-            margin: 0.2rem auto !important;
+            margin: 0.12rem auto 0.2rem auto !important;
         }}
         div[class*="st-key-kuantum_tek_kutu"] > div > div[data-testid="stHorizontalBlock"] {{
             display: flex !important;
@@ -2070,7 +2120,6 @@ div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div > div {
     .kuantum-backup-item:last-child {{
         border-bottom: none;
     }}
-
     .kuantum-share-box {{
         background: rgba(15, 23, 42, 0.88);
         border: 1px solid rgba(45, 212, 191, 0.34);
