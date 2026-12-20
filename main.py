@@ -1475,46 +1475,48 @@ st.markdown(f"""
         box-sizing: border-box !important;
     }}
 
-    /* Ruh Hali + Okuma Modu: büyütülmüş, ortalanmış ve aralarında dengeli boşluk */
-    div[class*="st-key-kuantum_mod_satiri"] {{
-        width: 100% !important;
-        max-width: 28rem !important;
-        margin: 0.35rem auto 0.45rem auto !important;
-    }}
-    div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {{
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        justify-content: center !important;
-        align-items: center !important;
-        gap: 0.85rem !important;
-        width: 100% !important;
-    }}
-    div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-        flex: 0 1 auto !important;
-        min-width: 0 !important;
-        padding: 0 !important;
-    }}
-    div[class*="st-key-kuantum_mod_satiri"] .stButton,
-    div[class*="st-key-kuantum_mod_satiri"] .stSelectbox,
-    div[class*="st-key-kuantum_mod_satiri"] .stButton > button,
-    div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div,
-    div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div > div {{
-        min-height: 3.25rem !important;
-        height: 3.25rem !important;
-        min-width: 9.5rem !important;
-        font-size: 0.96rem !important;
-        font-weight: 700 !important;
-        line-height: 1.1 !important;
-        padding: 0.25rem 0.9rem !important;
-        border-radius: 12px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
-        white-space: nowrap !important;
-    }}
+    /* Ruh Hali + Okuma Modu: ortalanmış, büyütülmüş ve aralıklı */
+div[class*="st-key-kuantum_mod_satiri"] {
+    width: 100% !important;
+    max-width: 30rem !important;
+    margin: 0.4rem auto 0.5rem auto !important;
+}
 
+div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 1rem !important;
+    width: 100% !important;
+}
+
+div[class*="st-key-kuantum_mod_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+}
+
+div[class*="st-key-kuantum_mod_satiri"] .stButton,
+div[class*="st-key-kuantum_mod_satiri"] .stSelectbox,
+div[class*="st-key-kuantum_mod_satiri"] .stButton > button,
+div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div,
+div[class*="st-key-kuantum_mod_satiri"] .stSelectbox > div > div {
+    min-height: 3.4rem !important;
+    height: 3.4rem !important;
+    min-width: 10.5rem !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    line-height: 1.1 !important;
+    padding: 0.3rem 1rem !important;
+    border-radius: 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+}
     /* Hızlı komutlar (Kendini Tanıt, Kod Yazdır, Fikir Üret): arama kutusunun altında */
     div[class*="st-key-kuantum_hizli_komutlar"] {{
         width: 100% !important;
