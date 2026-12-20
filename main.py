@@ -1645,41 +1645,38 @@ st.markdown(f"""
             padding: 0 !important;
             overflow: hidden !important;
         }}
+
+        /* İşaretlenen alan: tam genişlik, kesilmesiz ve net görünür arama kutusu */
         div[class*="st-key-kuantum_arac_satiri"],
         div[class*="st-key-kuantum_arac_satiri"] > div,
         div[class*="st-key-kuantum_arac_satiri"] > div > div,
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] {{
-            display: block !important;
-            flex: none !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-        }}
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child,
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child > div,
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"],
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"],
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"] > div,
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput,
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div,
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div {{
             display: block !important;
             flex: 1 1 100% !important;
             width: 100% !important;
-            min-width: 0 !important;
+            min-width: 100% !important;
             max-width: 100% !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
             display: block !important;
-            min-height: 2.75rem !important;
-            height: 2.75rem !important;
+            min-height: 2.85rem !important;
+            height: 2.85rem !important;
             width: 100% !important;
-            min-width: 0 !important;
+            min-width: 100% !important;
             max-width: 100% !important;
             font-size: 0.96rem !important;
             line-height: 1.35 !important;
-            padding: 0.45rem 0.85rem !important;
-            white-space: nowrap !important;
+            padding: 0.5rem 0.85rem !important;
+            white-space: normal !important;
             text-overflow: clip !important;
-            overflow-x: auto !important;
+            overflow: visible !important;
         }}
 
         div[class*="st-key-kuantum_hizli_komutlar"] {{
