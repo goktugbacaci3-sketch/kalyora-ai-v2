@@ -1605,7 +1605,7 @@ st.markdown(f"""
             overscroll-behavior-y: none !important;
         }}
         .main .block-container {{
-            padding-top: 3.4rem !important;
+            padding-top: 3.3rem !important;
             padding-bottom: 1.25rem !important;
             padding-left: 0.45rem !important;
             padding-right: 0.45rem !important;
@@ -1613,10 +1613,10 @@ st.markdown(f"""
             min-height: auto !important;
             display: block !important;
         }}
-        /* Üst Paylaş ve Planlar & Pro barı: header'ın altında net ve görünür */
+        /* Üstte sadece Paylaş ve Planlar & Pro butonları (çerçeve/kutu yok) */
         div[class*="st-key-kuantum_ust_bar"] {{
             position: fixed !important;
-            top: 3.35rem !important;
+            top: 3.2rem !important;
             left: 0.45rem !important;
             right: 0.45rem !important;
             z-index: 100000 !important;
@@ -1624,11 +1624,11 @@ st.markdown(f"""
             width: auto !important;
             max-width: calc(100vw - 0.9rem) !important;
             margin: 0 !important;
-            padding: 0.2rem 0.3rem !important;
-            background: rgba(13, 19, 31, 0.92) !important;
-            border-radius: 12px !important;
-            border: 1px solid rgba(45, 212, 191, 0.28) !important;
-            backdrop-filter: blur(8px) !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] {{
             display: flex !important;
@@ -1644,18 +1644,21 @@ st.markdown(f"""
         }}
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(2),
         div[class*="st-key-kuantum_ust_bar"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:nth-child(3) {{
-            flex: 1 1 0 !important;
+            flex: 0 1 auto !important;
             width: auto !important;
             position: static !important;
         }}
         div[class*="st-key-kuantum_ust_bar"] .stButton,
-        div[class*="st-key-kuantum_ust_bar"] .stButton > button {{
+        div[class*="st-key-kuantum_ust_bar"] .stButton > button,
+        div[class*="st-key-kuantum_ust_bar"] .stButton > button p,
+        div[class*="st-key-kuantum_ust_bar"] .stButton > button div {{
             position: static !important;
-            min-height: 2.3rem !important;
+            min-height: 2.15rem !important;
             height: auto !important;
-            width: 100% !important;
-            padding: 0.3rem 0.6rem !important;
-            font-size: 0.82rem !important;
+            width: auto !important;
+            padding: 0.28rem 0.65rem !important;
+            font-size: 0.8rem !important;
+            line-height: 1.2 !important;
             white-space: nowrap !important;
             overflow-wrap: normal !important;
             word-break: normal !important;
@@ -2810,9 +2813,6 @@ aktif_ruh_bilgi = RUH_HALI_AYARLARI[aktif_ruh_hali_adi]
 if aktif_ruh_hali_adi != "Normal":
     st.markdown(f"""
         <style>
-        .stApp {{
-            box-shadow: inset 0 0 65px {aktif_ruh_bilgi['glow']} !important;
-        }}
         .stButton>button, .stFormSubmitButton>button, div[data-testid="stPopover"]>button, div[data-testid="stPopoverBody"] .stButton>button {{
             background: {aktif_ruh_bilgi['btn_bg']} !important;
             color: {aktif_ruh_bilgi['text_color']} !important;
