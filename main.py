@@ -1463,6 +1463,10 @@ st.markdown(f"""
     #MainMenu {{visibility: hidden !important;}}
     footer {{visibility: hidden !important;}}
 
+    html, body, [data-testid="stAppViewContainer"], .main {{
+        overscroll-behavior-y: none !important;
+    }}
+
     *, *::before, *::after {{
         box-sizing: border-box !important;
         min-width: 0 !important;
@@ -1594,12 +1598,20 @@ st.markdown(f"""
         html, body, [data-testid="stAppViewContainer"], .main {{
             max-width: 100vw !important;
             overflow-x: hidden !important;
+            overflow-y: hidden !important;
+            overscroll-behavior: none !important;
+            touch-action: manipulation !important;
         }}
         .main .block-container {{
             padding-top: 0.05rem !important;
+            padding-bottom: 0.25rem !important;
             padding-left: 0.45rem !important;
             padding-right: 0.45rem !important;
             max-width: 100% !important;
+            min-height: 100dvh !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
         }}
         .main .block-container h1 {{
             margin-top: -0.2rem !important;
@@ -1643,13 +1655,23 @@ st.markdown(f"""
         div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
             flex: 1 1 100% !important;
             width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }}
+        div[class*="st-key-kuantum_arac_satiri"] .stTextInput,
+        div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div,
+        div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div {{
+            width: 100% !important;
             max-width: 100% !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
-            min-height: 2.25rem !important;
+            min-height: 2.35rem !important;
             height: auto !important;
-            font-size: 0.86rem !important;
-            padding: 0.25rem 0.6rem !important;
+            width: 100% !important;
+            font-size: 0.88rem !important;
+            padding: 0.3rem 0.65rem !important;
+            text-overflow: clip !important;
+            overflow: visible !important;
         }}
 
         div[class*="st-key-kuantum_hizli_komutlar"] {{
