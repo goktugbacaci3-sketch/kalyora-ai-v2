@@ -1645,31 +1645,26 @@ st.markdown(f"""
             padding: 0 !important;
             overflow: hidden !important;
         }}
-        div[class*="st-key-kuantum_arac_satiri"] {{
-            display: block !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            margin: 0.25rem auto 0.3rem auto !important;
-        }}
+        div[class*="st-key-kuantum_arac_satiri"],
         div[class*="st-key-kuantum_arac_satiri"] > div,
         div[class*="st-key-kuantum_arac_satiri"] > div > div,
         div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] {{
             display: block !important;
+            flex: none !important;
             width: 100% !important;
             max-width: 100% !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
         }}
-        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child {{
-            display: block !important;
-            flex: 1 1 100% !important;
-            width: 100% !important;
-            min-width: 100% !important;
-            max-width: 100% !important;
-        }}
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child,
+        div[class*="st-key-kuantum_arac_satiri"] [data-testid="stHorizontalBlock"] > div[data-testid="column"]:first-child > div,
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput,
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div,
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div {{
             display: block !important;
+            flex: 1 1 100% !important;
             width: 100% !important;
+            min-width: 0 !important;
             max-width: 100% !important;
         }}
         div[class*="st-key-kuantum_arac_satiri"] .stTextInput > div > div > input {{
@@ -1677,7 +1672,7 @@ st.markdown(f"""
             min-height: 2.75rem !important;
             height: 2.75rem !important;
             width: 100% !important;
-            min-width: 100% !important;
+            min-width: 0 !important;
             max-width: 100% !important;
             font-size: 0.96rem !important;
             line-height: 1.35 !important;
